@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Report Builder | IAM Operational Cycle</title>
+
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#003366;--navy-mid:#004080;--navy-light:#0056b3;--accent:#c8922a;
+  --bg:#f4f6f8;--white:#fff;--border:#d1d9e4;--text:#1a2340;--gray:#666;
+  --green:#1a7a4a;--green-light:#e8f5ee;--red:#a32020;--red-light:#fdf0f0;
+  --amber:#a06400;--amber-light:#fff8ed;--blue-light:#eef5ff;--slate:#f8fafc;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+header{background:var(--navy);color:#fff;padding:34px 26px}
+header h1{font-size:30px;margin-bottom:10px}
+header p{max-width:900px;color:rgba(255,255,255,.78);font-size:14px}
+.badge{display:inline-block;background:rgba(200,146,42,.18);color:#f1b34c;border:1px solid rgba(200,146,42,.35);padding:4px 10px;border-radius:4px;font:600 11px 'IBM Plex Mono',monospace;letter-spacing:1px;margin-bottom:12px}
+main{max-width:1180px;margin:0 auto;padding:28px 22px 60px}
+.card{background:#fff;border:1px solid var(--border);border-radius:8px;padding:22px;margin-bottom:18px}
+.section{font:600 11px 'IBM Plex Mono',monospace;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+.span-12{grid-column:span 12}.span-8{grid-column:span 8}.span-6{grid-column:span 6}.span-4{grid-column:span 4}
+@media(max-width:920px){.span-8,.span-6,.span-4{grid-column:span 12}}
+.meta-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+label{display:block;font-size:12px;color:var(--gray);margin-bottom:6px}
+input[type=text],input[type=number],input[type=date],textarea,select,input[type=file]{width:100%;border:1px solid var(--border);border-radius:6px;padding:10px 12px;font:inherit;color:var(--text);background:#fff}
+textarea{min-height:96px;resize:vertical}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn{border:none;border-radius:6px;padding:11px 14px;cursor:pointer;text-decoration:none;font:600 11px 'IBM Plex Mono',monospace;letter-spacing:1px;text-transform:uppercase}
+.btn-primary{background:var(--navy);color:#fff}.btn-outline{background:#fff;border:1px solid var(--navy);color:var(--navy)}.btn-success{background:var(--green);color:#fff}.btn-danger{background:var(--red);color:#fff}
+.status{margin-top:14px;padding:12px 14px;border-radius:6px;border:1px solid var(--border);background:#fafbfc;font-size:12px;color:var(--gray)}
+.info{background:var(--blue-light);color:var(--navy-mid)}.ok{background:var(--green-light);color:var(--green)}.warn{background:var(--amber-light);color:var(--amber)}.err{background:var(--red-light);color:var(--red)}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.kpi{border:1px solid var(--border);border-radius:6px;background:#fff;padding:16px}
+.kpi .v{font-size:26px;font-weight:700;color:var(--navy)}.kpi .l{font-size:11px;color:var(--gray);text-transform:uppercase;letter-spacing:1px}.kpi .s{font-size:12px;color:var(--gray);margin-top:5px}
+.table-wrap{overflow:auto;border:1px solid var(--border);border-radius:6px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{border-bottom:1px solid var(--border);padding:10px 12px;text-align:left;vertical-align:top}
+th{background:#f8fafc;font:600 11px 'IBM Plex Mono',monospace;letter-spacing:1px;text-transform:uppercase;color:var(--gray)}
+tr:nth-child(even) td{background:#fcfdff}
+.pill{display:inline-block;padding:3px 8px;border-radius:999px;font:600 10px monospace}
+.p-critical{background:#fff1f1;color:var(--red)}.p-high{background:#fff6ec;color:#c2410c}.p-medium{background:#fffbed;color:#b45309}.p-low{background:#f4fbf6;color:var(--green)}
+.code{background:#1e1e1e;color:#d4d4d4;border-radius:6px;padding:14px;font:12px monospace;white-space:pre-wrap;word-break:break-word}
+.note{font-size:12px;color:var(--gray)}
+hr{border:none;border-top:1px solid var(--border);margin:16px 0}
+</style>
+
+</head>
+<body>
+<header>
+  <div class="badge">SÉRIE 3 · SAÍDA AUDITÁVEL</div>
+  <h1>Access Review Report Builder</h1>
+  <p>Consolida manifesto da auditoria, decisões da recertificação e registro de evidência para gerar uma saída executiva e técnica pronta para anexo, apresentação interna ou arquivo de auditoria.</p>
+</header>
+<main>
+  <div class="grid">
+    <section class="card span-12">
+      <div class="section">1. Entradas</div>
+      <div class="meta-grid">
+        <div><label>Manifesto JSON</label><input type="file" id="manifestFile" accept=".json"></div>
+        <div><label>Decisões JSON</label><input type="file" id="decisionFile" accept=".json"></div>
+        <div><label>Evidence Register JSON</label><input type="file" id="registerFile" accept=".json"></div>
+        <div><label>Título do relatório</label><input type="text" id="reportTitle" value="Access Review Report"></div>
+        <div><label>Autor / emitente</label><input type="text" id="author" placeholder="Gilberto Gonçalves"></div>
+        <div><label>Público-alvo</label><input type="text" id="audience" placeholder="Gestão / Auditoria / Segurança"></div>
+        <div style="grid-column:1/-1"><label>Conclusão narrativa</label><textarea id="narrative" placeholder="Descreva o resultado do ciclo, principais riscos identificados, ações tomadas e recomendações para o próximo ciclo."></textarea></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="buildReport()">Construir relatório</button>
+        <button class="btn btn-outline" onclick="loadExample()">Carregar exemplo</button>
+        <button class="btn btn-danger" onclick="resetAll()">Limpar</button>
+      </div>
+      <div id="statusTop" class="status info">Carregue os artefatos do ciclo e construa a saída final.</div>
+    </section>
+    <section class="card span-6">
+      <div class="section">2. Resumo executivo</div>
+      <div id="execBox" class="code">Nenhum relatório construído.</div>
+    </section>
+    <section class="card span-6">
+      <div class="section">3. Estrutura técnica</div>
+      <div id="techBox" class="code">Nenhum relatório construído.</div>
+    </section>
+    <section class="card span-12">
+      <div class="section">4. Exportação</div>
+      <div class="btn-row">
+        <button class="btn btn-success" onclick="exportHtml()">Baixar relatório HTML</button>
+        <button class="btn btn-outline" onclick="exportJson()">Baixar pacote JSON</button>
+        <button class="btn btn-outline" onclick="exportTxt()">Baixar resumo TXT</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+function status(id,msg,cls='info'){const el=document.getElementById(id); if(!el) return; el.className='status '+cls; el.textContent=msg;}
+function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function parseCsvLine(line){
+  const out=[]; let cur=''; let q=false;
+  for(let i=0;i<line.length;i++){
+    const ch=line[i];
+    if(ch === '"'){
+      if(q && line[i+1] === '"'){ cur += '"'; i++; }
+      else { q=!q; }
+      continue;
+    }
+    if(ch===',' && !q){ out.push(cur); cur=''; continue; }
+    cur += ch;
+  }
+  out.push(cur);
+  return out;
+}
+function parseCsv(text){
+  const lines = String(text||'').replace(/^\uFEFF/,'').split(/\r?\n/).filter(x=>x.trim()!=='');
+  if(!lines.length) return [];
+  const headers = parseCsvLine(lines[0]).map(h=>h.trim());
+  return lines.slice(1).map(line=>{
+    const values = parseCsvLine(line);
+    const row = {};
+    headers.forEach((h,i)=>row[h]=values[i]!==undefined?values[i].trim():'');
+    return row;
+  });
+}
+function toCsv(rows){
+  return rows.map(row=>row.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\n');
+}
+function download(name, content, type='text/plain;charset=utf-8;'){
+  const blob = new Blob([content], {type});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(a.href);
+}
+function parseJson(text){ try{return JSON.parse(text);}catch(e){return null;} }
+function sevClass(sev){ const s=String(sev||'').toLowerCase(); if(s.includes('critical')||s.includes('crítica')) return 'p-critical'; if(s.includes('high')||s.includes('alta')) return 'p-high'; if(s.includes('medium')||s.includes('média')) return 'p-medium'; return 'p-low';}
+function sevPt(sev){ return ({Critical:'Crítica',High:'Alta',Medium:'Média',Low:'Baixa'})[sev] || sev; }
+</script>
+
+<script>
+const state = { manifest:null, decisions:null, register:null, report:null };
+
+async function buildReport(){
+  const mf=document.getElementById('manifestFile').files[0], df=document.getElementById('decisionFile').files[0], rf=document.getElementById('registerFile').files[0];
+  if(!mf || !df || !rf){ status('statusTop','Carregue manifesto, decisões e registro antes de construir o relatório.','warn'); return; }
+  state.manifest=parseJson(await mf.text()); state.decisions=parseJson(await df.text()); state.register=parseJson(await rf.text());
+  if(!state.manifest || !state.decisions || !state.register){ status('statusTop','Falha ao interpretar um dos JSONs.','err'); return; }
+  finalize();
+}
+
+function finalize(){
+  const m=state.manifest||{}, d=state.decisions||{}, r=state.register||{};
+  state.report = {
+    title: document.getElementById('reportTitle').value || 'Access Review Report',
+    author: document.getElementById('author').value || null,
+    audience: document.getElementById('audience').value || null,
+    narrative: document.getElementById('narrative').value || '',
+    generatedAt: new Date().toISOString(),
+    tenant: d.tenant || m.tenant || r.tenant || null,
+    cycle: d.cycle || r.cycle || null,
+    executiveSummary: [
+      `Relatório consolidado do ciclo de revisão de acessos.`,
+      `Tenant: ${d.tenant || m.tenant || 'não informado'}`,
+      `Ciclo: ${d.cycle || 'não informado'}`,
+      `Total de achados: ${m.totalFindings || 0}`,
+      `Decisões: manter=${r.decisionsSummary?.manter||0}, remover=${r.decisionsSummary?.remover||0}, exceção=${r.decisionsSummary?.excecao||0}, pendente=${r.decisionsSummary?.pendente||0}`,
+      `Artefatos usados: manifesto técnico, decisões de recertificação e registro de evidência.`
+    ].join('\n'),
+    technicalStructure: {
+      manifestVersion: m.version || null,
+      recertificationVersion: d.version || null,
+      evidenceRegisterId: r.registerId || null,
+      datasets: m.datasets || {},
+      findings: m.findings || [],
+      decisions: d.items || []
+    }
+  };
+  render();
+  status('statusTop','Relatório consolidado construído com sucesso.','ok');
+}
+
+function loadExample(){
+  state.manifest={version:'4.0.0',tenant:'contoso.onmicrosoft.com',totalFindings:4,datasets:{users:{rows:8,hash:'abc'},groups:{rows:8,hash:'def'}},findings:[{ruleId:'IAM-R007',severity:'Critical'}]};
+  state.decisions={version:'1.0.0',tenant:'contoso.onmicrosoft.com',cycle:'RECERT-2026-Q1',items:[{decision:'Exceção'},{decision:'Remover'},{decision:'Remover'},{decision:'Manter'}]};
+  state.register={registerId:'EVID-2026-001',tenant:'contoso.onmicrosoft.com',cycle:'RECERT-2026-Q1',decisionsSummary:{manter:1,remover:2,excecao:1,pendente:0}};
+  finalize();
+}
+
+function render(){
+  if(!state.report){
+    document.getElementById('execBox').textContent = 'Nenhum relatório construído.';
+    document.getElementById('techBox').textContent = 'Nenhum relatório construído.';
+    return;
+  }
+  document.getElementById('execBox').textContent = state.report.executiveSummary;
+  document.getElementById('techBox').textContent = JSON.stringify(state.report.technicalStructure, null, 2);
+}
+
+function exportJson(){
+  if(!state.report){ status('statusTop','Nenhum relatório para exportar.','warn'); return; }
+  download(`access-review-report-${state.report.cycle || 'cycle'}.json`, JSON.stringify(state.report,null,2), 'application/json;charset=utf-8;');
+}
+function exportTxt(){
+  if(!state.report){ status('statusTop','Nenhum relatório para exportar.','warn'); return; }
+  download(`access-review-summary-${state.report.cycle || 'cycle'}.txt`, state.report.executiveSummary, 'text/plain;charset=utf-8;');
+}
+function exportHtml(){
+  if(!state.report){ status('statusTop','Nenhum relatório para exportar.','warn'); return; }
+  const r = state.report;
+  const ts = r.technicalStructure || {};
+  const decisions = ts.decisions || [];
+  const ds = ts.datasets || {};
+  const sevStyle = {Critical:'background:#fff1f1;color:#a32020',High:'background:#fff6ec;color:#c2410c',Medium:'background:#fffbed;color:#b45309',Low:'background:#f4fbf6;color:#1a7a4a'};
+  const sevPt = s => ({Critical:'Crítica',High:'Alta',Medium:'Média',Low:'Baixa'})[s]||s;
+  const decStyle = {Manter:'background:#e8f5ee;color:#1a7a4a',Remover:'background:#fdf0f0;color:#a32020','Exceção':'background:#fff8ed;color:#a06400'};
+  const kpiHtml = (v,l,s) => `<div style="border:1px solid #d1d9e4;border-radius:6px;padding:14px;text-align:center;background:#fff"><div style="font-size:26px;font-weight:700;color:#003366">${v}</div><div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#666;margin-top:4px">${l}</div><div style="font-size:12px;color:#666;margin-top:4px">${s}</div></div>`;
+  const summary = decisions.length ? {
+    manter: decisions.filter(x=>x.decision==='Manter').length,
+    remover: decisions.filter(x=>x.decision==='Remover').length,
+    excecao: decisions.filter(x=>x.decision==='Exceção').length,
+    pendente: decisions.filter(x=>!x.decision).length
+  } : {manter:0,remover:0,excecao:0,pendente:0};
+  const html = `<!DOCTYPE html>
+<html lang="pt-br"><head><meta charset="UTF-8">
+<title>${esc(r.title)}</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'IBM Plex Sans',sans-serif;background:#f4f6f8;color:#1a2340;line-height:1.6}
+header{background:#003366;padding:36px 30px}
+h1{font-size:28px;color:#fff;margin-bottom:8px}
+.badge{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:11px;background:rgba(200,146,42,.2);color:#e8a83a;border:1px solid rgba(200,146,42,.4);padding:4px 10px;border-radius:3px;letter-spacing:2px;margin-bottom:14px}
+.header-meta{font-size:13px;color:rgba(255,255,255,.65)}
+main{max-width:1100px;margin:0 auto;padding:32px 30px 60px}
+.card{background:#fff;border:1px solid #d1d9e4;border-radius:6px;padding:22px;margin-bottom:20px}
+.sl{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#c8922a;margin-bottom:14px}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:4px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{border:1px solid #d1d9e4;padding:10px;text-align:left;vertical-align:top}
+th{background:#f5f7fb;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#666}
+.pill{display:inline-block;padding:3px 8px;border-radius:999px;font:600 10px 'IBM Plex Mono',monospace}
+.narrative{font-size:14px;color:#1a2340;line-height:1.75;white-space:pre-wrap;padding:16px;background:#f8fafc;border-radius:4px;border:1px solid #d1d9e4}
+.code{background:#1e1e1e;color:#d4d4d4;border-radius:6px;padding:14px;font:12px 'IBM Plex Mono',monospace;white-space:pre-wrap;word-break:break-word}
+.fn{font-size:11px;color:#999;margin-top:24px;padding-top:16px;border-top:1px solid #d1d9e4}
+</style>
+</head><body>
+<header>
+  <div style="max-width:1100px;margin:auto">
+    <div class="badge">SÉRIE 3 · SAÍDA AUDITÁVEL</div>
+    <h1>${esc(r.title)}</h1>
+    <div class="header-meta">${r.author?`Emitente: ${esc(r.author)}`:''}${r.audience?` · Público: ${esc(r.audience)}`:''}${r.cycle?` · Ciclo: ${esc(r.cycle)}`:''} · Gerado em: ${new Date(r.generatedAt).toLocaleString('pt-BR')}</div>
+  </div>
+</header>
+<main>
+  <div class="card">
+    <div class="sl">Resumo executivo</div>
+    <div class="kpi-grid">
+      ${kpiHtml(ts.findings?.length||0,'Achados','no ciclo')}
+      ${kpiHtml(summary.manter,'Manter','acesso mantido')}
+      ${kpiHtml(summary.remover,'Remover','ação corretiva')}
+      ${kpiHtml(summary.excecao,'Exceção','risco aceito')}
+      ${kpiHtml(summary.pendente,'Pendentes','sem decisão')}
+    </div>
+  </div>
+  ${r.narrative?`<div class="card"><div class="sl">Conclusão narrativa</div><div class="narrative">${esc(r.narrative)}</div></div>`:''}
+  ${decisions.length?`<div class="card"><div class="sl">Decisões de recertificação</div>
+    <table><thead><tr><th>Regra</th><th>Objeto</th><th>UPN</th><th>Severidade</th><th>Decisão</th><th>Justificativa</th><th>Prazo</th></tr></thead><tbody>
+    ${decisions.map(i=>`<tr>
+      <td style="font-family:'IBM Plex Mono',monospace;font-size:11px">${esc(i.ruleId||'')}</td>
+      <td>${esc(i.objectName||'')}</td>
+      <td style="font-family:'IBM Plex Mono',monospace;font-size:11px">${esc(i.upn||'')}</td>
+      <td><span class="pill" style="${sevStyle[i.severity]||''}">${esc(sevPt(i.severity||''))}</span></td>
+      <td><span class="pill" style="${decStyle[i.decision]||'background:#f0f2f5;color:#666'}">${esc(i.decision||'Pendente')}</span></td>
+      <td>${esc(i.rationale||'')}</td>
+      <td style="font-family:'IBM Plex Mono',monospace;font-size:11px">${esc(i.dueDate||'')}</td>
+    </tr>`).join('')}
+    </tbody></table></div>`:''}
+  ${Object.keys(ds).length?`<div class="card"><div class="sl">Evidências — datasets</div>
+    <table><thead><tr><th>Dataset</th><th>Arquivo</th><th>Linhas</th><th>Hash SHA-256</th></tr></thead><tbody>
+    ${Object.entries(ds).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v.file||'—')}</td><td>${esc(v.rows||0)}</td><td style="font-family:'IBM Plex Mono',monospace;font-size:10px">${esc(v.hash||'—')}</td></tr>`).join('')}
+    </tbody></table></div>`:''}
+  <div class="card"><div class="sl">Sumário técnico</div><div class="code">${esc(r.executiveSummary)}</div></div>
+  <p class="fn">IAM Operational Cycle Toolkit — Report Builder · Conteúdo educacional · Autor: Gilberto Gonçalves · github.com/gilbertocrv</p>
+</main></body></html>`;
+  download(`access-review-report-${r.cycle||'cycle'}.html`, html, 'text/html;charset=utf-8;');
+}
+function resetAll(){
+  state.manifest=null; state.decisions=null; state.register=null; state.report=null;
+  ['manifestFile','decisionFile','registerFile','author','audience'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+  document.getElementById('reportTitle').value='Access Review Report';
+  render();
+  status('statusTop','Sessão limpa.','info');
+}
+render();
+</script>
+</body>
+</html>

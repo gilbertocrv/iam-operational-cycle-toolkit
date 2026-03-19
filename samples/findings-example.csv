@@ -1,0 +1,3 @@
+RuleId,Control,Severity,Object,UPN,Description,Recommendation
+IAM-R007,8.2,Critical,Breakglass Shared,breakglass@contoso.com,Conta privilegiada sem padrão administrativo formal,Separar identidade administrativa da nominal
+IAM-R012,8.5,High,Finance User,finance.user@contoso.com,Conta privilegiada sem evidência de MFA,Exigir MFA para acesso privilegiado

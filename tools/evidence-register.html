@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evidence Register | IAM Operational Cycle</title>
+
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#003366;--navy-mid:#004080;--navy-light:#0056b3;--accent:#c8922a;
+  --bg:#f4f6f8;--white:#fff;--border:#d1d9e4;--text:#1a2340;--gray:#666;
+  --green:#1a7a4a;--green-light:#e8f5ee;--red:#a32020;--red-light:#fdf0f0;
+  --amber:#a06400;--amber-light:#fff8ed;--blue-light:#eef5ff;--slate:#f8fafc;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+header{background:var(--navy);color:#fff;padding:34px 26px}
+header h1{font-size:30px;margin-bottom:10px}
+header p{max-width:900px;color:rgba(255,255,255,.78);font-size:14px}
+.badge{display:inline-block;background:rgba(200,146,42,.18);color:#f1b34c;border:1px solid rgba(200,146,42,.35);padding:4px 10px;border-radius:4px;font:600 11px 'IBM Plex Mono',monospace;letter-spacing:1px;margin-bottom:12px}
+main{max-width:1180px;margin:0 auto;padding:28px 22px 60px}
+.card{background:#fff;border:1px solid var(--border);border-radius:8px;padding:22px;margin-bottom:18px}
+.section{font:600 11px 'IBM Plex Mono',monospace;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+.span-12{grid-column:span 12}.span-8{grid-column:span 8}.span-6{grid-column:span 6}.span-4{grid-column:span 4}
+@media(max-width:920px){.span-8,.span-6,.span-4{grid-column:span 12}}
+.meta-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+label{display:block;font-size:12px;color:var(--gray);margin-bottom:6px}
+input[type=text],input[type=number],input[type=date],textarea,select,input[type=file]{width:100%;border:1px solid var(--border);border-radius:6px;padding:10px 12px;font:inherit;color:var(--text);background:#fff}
+textarea{min-height:96px;resize:vertical}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn{border:none;border-radius:6px;padding:11px 14px;cursor:pointer;text-decoration:none;font:600 11px 'IBM Plex Mono',monospace;letter-spacing:1px;text-transform:uppercase}
+.btn-primary{background:var(--navy);color:#fff}.btn-outline{background:#fff;border:1px solid var(--navy);color:var(--navy)}.btn-success{background:var(--green);color:#fff}.btn-danger{background:var(--red);color:#fff}
+.status{margin-top:14px;padding:12px 14px;border-radius:6px;border:1px solid var(--border);background:#fafbfc;font-size:12px;color:var(--gray)}
+.info{background:var(--blue-light);color:var(--navy-mid)}.ok{background:var(--green-light);color:var(--green)}.warn{background:var(--amber-light);color:var(--amber)}.err{background:var(--red-light);color:var(--red)}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.kpi{border:1px solid var(--border);border-radius:6px;background:#fff;padding:16px}
+.kpi .v{font-size:26px;font-weight:700;color:var(--navy)}.kpi .l{font-size:11px;color:var(--gray);text-transform:uppercase;letter-spacing:1px}.kpi .s{font-size:12px;color:var(--gray);margin-top:5px}
+.table-wrap{overflow:auto;border:1px solid var(--border);border-radius:6px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{border-bottom:1px solid var(--border);padding:10px 12px;text-align:left;vertical-align:top}
+th{background:#f8fafc;font:600 11px 'IBM Plex Mono',monospace;letter-spacing:1px;text-transform:uppercase;color:var(--gray)}
+tr:nth-child(even) td{background:#fcfdff}
+.pill{display:inline-block;padding:3px 8px;border-radius:999px;font:600 10px monospace}
+.p-critical{background:#fff1f1;color:var(--red)}.p-high{background:#fff6ec;color:#c2410c}.p-medium{background:#fffbed;color:#b45309}.p-low{background:#f4fbf6;color:var(--green)}
+.code{background:#1e1e1e;color:#d4d4d4;border-radius:6px;padding:14px;font:12px monospace;white-space:pre-wrap;word-break:break-word}
+.note{font-size:12px;color:var(--gray)}
+hr{border:none;border-top:1px solid var(--border);margin:16px 0}
+</style>
+
+</head>
+<body>
+<header>
+  <div class="badge">SÉRIE 3 · REGISTRO DE EVIDÊNCIA</div>
+  <h1>Access Governance Evidence Register</h1>
+  <p>Registro local de evidências de revisão de acesso. Consolida manifesto técnico da auditoria, decisões de recertificação e metadados do ciclo, gerando um repositório estruturado de registros auditáveis.</p>
+</header>
+<main>
+  <div class="grid">
+    <section class="card span-12">
+      <div class="section">1. Entradas</div>
+      <div class="meta-grid">
+        <div><label>Manifesto JSON (audit)</label><input type="file" id="manifestFile" accept=".json"></div>
+        <div><label>Decisões JSON (recertification)</label><input type="file" id="decisionFile" accept=".json"></div>
+        <div><label>ID do registro</label>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input type="text" id="registerId" placeholder="EVID-2026-001" style="flex:1">
+            <button class="btn btn-outline" style="white-space:nowrap;padding:10px 10px" onclick="generateId()">Gerar ID</button>
+          </div>
+        </div>
+        <div><label>Dono do registro</label><input type="text" id="owner" placeholder="Gilberto Gonçalves"></div>
+        <div><label>Data de arquivamento</label><input type="date" id="archiveDate"></div>
+        <div><label>Classificação</label><select id="classification"><option>Interno</option><option>Restrito</option><option>Confidencial</option></select></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="buildRegister()">Construir registro</button>
+        <button class="btn btn-outline" onclick="loadExample()">Carregar exemplo</button>
+        <button class="btn btn-danger" onclick="resetAll()">Limpar sessão</button>
+      </div>
+      <div id="statusTop" class="status info">Carregue o manifesto da auditoria e as decisões de recertificação para compor o registro.</div>
+    </section>
+
+    <section class="card span-4">
+      <div class="section">2. KPIs</div>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="v" id="kFindings">0</div><div class="l">Achados</div><div class="s">no ciclo</div></div>
+        <div class="kpi"><div class="v" id="kDatasets">0</div><div class="l">Datasets</div><div class="s">registrados</div></div>
+        <div class="kpi"><div class="v" id="kExceptions">0</div><div class="l">Exceções</div><div class="s">aceitas</div></div>
+        <div class="kpi"><div class="v" id="kPending">0</div><div class="l">Pendências</div><div class="s">sem decisão</div></div>
+      </div>
+    </section>
+
+    <section class="card span-8">
+      <div class="section">3. Registro consolidado</div>
+      <div id="registerBox" class="code">Nenhum registro construído.</div>
+    </section>
+
+    <section class="card span-12">
+      <div class="section">4. Evidências e rastreabilidade</div>
+      <div class="table-wrap">
+        <table id="evidenceTable">
+          <thead><tr><th>Dataset</th><th>Arquivo</th><th>Linhas</th><th>Hash</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card span-12">
+      <div class="section">5. Exportação</div>
+      <div class="btn-row">
+        <button class="btn btn-success" onclick="exportJson()">Baixar registro JSON</button>
+        <button class="btn btn-outline" onclick="exportCsv()">Baixar índice CSV</button>
+        <button class="btn btn-outline" onclick="exportHtml()">Baixar ficha HTML</button>
+      </div>
+      <div class="note" style="margin-top:10px;">Uso previsto: anexo, repositório interno de evidências, consolidação de revisão e preparação para auditoria.</div>
+    </section>
+  </div>
+</main>
+
+<script>
+function status(id,msg,cls='info'){const el=document.getElementById(id); if(!el) return; el.className='status '+cls; el.textContent=msg;}
+function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function parseCsvLine(line){
+  const out=[]; let cur=''; let q=false;
+  for(let i=0;i<line.length;i++){
+    const ch=line[i];
+    if(ch === '"'){
+      if(q && line[i+1] === '"'){ cur += '"'; i++; }
+      else { q=!q; }
+      continue;
+    }
+    if(ch===',' && !q){ out.push(cur); cur=''; continue; }
+    cur += ch;
+  }
+  out.push(cur);
+  return out;
+}
+function parseCsv(text){
+  const lines = String(text||'').replace(/^\uFEFF/,'').split(/\r?\n/).filter(x=>x.trim()!=='');
+  if(!lines.length) return [];
+  const headers = parseCsvLine(lines[0]).map(h=>h.trim());
+  return lines.slice(1).map(line=>{
+    const values = parseCsvLine(line);
+    const row = {};
+    headers.forEach((h,i)=>row[h]=values[i]!==undefined?values[i].trim():'');
+    return row;
+  });
+}
+function toCsv(rows){
+  return rows.map(row=>row.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\n');
+}
+function download(name, content, type='text/plain;charset=utf-8;'){
+  const blob = new Blob([content], {type});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(a.href);
+}
+function parseJson(text){ try{return JSON.parse(text);}catch(e){return null;} }
+function sevClass(sev){ const s=String(sev||'').toLowerCase(); if(s.includes('critical')||s.includes('crítica')) return 'p-critical'; if(s.includes('high')||s.includes('alta')) return 'p-high'; if(s.includes('medium')||s.includes('média')) return 'p-medium'; return 'p-low';}
+function sevPt(sev){ return ({Critical:'Crítica',High:'Alta',Medium:'Média',Low:'Baixa'})[sev] || sev; }
+</script>
+
+<script>
+function generateId(){
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth()+1).padStart(2,'0');
+  const d = String(now.getDate()).padStart(2,'0');
+  const rand = String(Math.floor(Math.random()*900)+100);
+  document.getElementById('registerId').value = `EVID-${y}${m}${d}-${rand}`;
+}
+
+function setDefaultDate(){
+  const el = document.getElementById('archiveDate');
+  if(el && !el.value) el.value = new Date().toISOString().split('T')[0];
+}
+
+const state = { manifest:null, decisions:null, register:null };
+
+async function buildRegister(){
+  setDefaultDate();
+  const mf = document.getElementById('manifestFile').files[0];
+  const df = document.getElementById('decisionFile').files[0];
+  if(!mf || !df){ status('statusTop','Carregue manifesto e decisões antes de construir o registro.','warn'); return; }
+  state.manifest = parseJson(await mf.text());
+  state.decisions = parseJson(await df.text());
+  if(!state.manifest || !state.decisions){ status('statusTop','Falha ao interpretar JSON. Verifique os arquivos.','err'); return; }
+  finalizeRegister();
+}
+
+function finalizeRegister(){
+  const m = state.manifest || {};
+  const d = state.decisions || {};
+  const items = d.items || [];
+  state.register = {
+    registerId: document.getElementById('registerId').value || null,
+    owner: document.getElementById('owner').value || null,
+    archiveDate: document.getElementById('archiveDate').value || null,
+    classification: document.getElementById('classification').value || 'Interno',
+    sourceAuditTool: m.tool || null,
+    sourceAuditVersion: m.version || null,
+    sourceRecertificationTool: d.tool || null,
+    sourceRecertificationVersion: d.version || null,
+    tenant: d.tenant || m.tenant || null,
+    cycle: d.cycle || null,
+    executedAt: m.executedAt || null,
+    reviewDate: d.reviewDate || null,
+    datasets: m.datasets || {},
+    findingsBySeverity: m.findingsBySeverity || {},
+    totalFindings: m.totalFindings || (m.findings || []).length || 0,
+    totalDecisions: items.length,
+    decisionsSummary: {
+      manter: items.filter(x=>x.decision==='Manter').length,
+      remover: items.filter(x=>x.decision==='Remover').length,
+      excecao: items.filter(x=>x.decision==='Exceção').length,
+      pendente: items.filter(x=>!x.decision).length
+    },
+    comments: d.generalComment || '',
+    records: items
+  };
+  render();
+  status('statusTop','Registro consolidado com sucesso.','ok');
+}
+
+function loadExample(){
+  setDefaultDate();
+  state.manifest = {
+    tool:'Entra Access Audit Analyzer', version:'4.0.0', tenant:'contoso.onmicrosoft.com', executedAt:'2026-03-19T12:00:00Z',
+    datasets:{ users:{file:'users.csv',rows:8,hash:'abc123'}, groups:{file:'groups.csv',rows:8,hash:'def456'}, roles:{file:'roles.csv',rows:4,hash:'ghi789'}, signins:{file:'signins.csv',rows:5,hash:'jkl999'} },
+    totalFindings:4, findingsBySeverity:{Critical:2, High:2}
+  };
+  state.decisions = {
+    tool:'Access Recertification Helper', version:'1.0.0', tenant:'contoso.onmicrosoft.com', cycle:'RECERT-2026-Q1', reviewDate:'2026-03-19', generalComment:'Revisão conduzida localmente.',
+    items:[
+      {ruleId:'IAM-R007', severity:'Critical', objectName:'Breakglass Shared', upn:'breakglass@contoso.com', decision:'Exceção', rationale:'Conta breakglass formalmente controlada.', dueDate:'2026-06-30'},
+      {ruleId:'IAM-R018', severity:'Critical', objectName:'Guest Vendor', upn:'vendor.ext#EXT#@contoso.com', decision:'Remover', rationale:'Acesso externo vencido.', dueDate:'2026-03-25'},
+      {ruleId:'IAM-R012', severity:'High', objectName:'Finance User', upn:'finance.user@contoso.com', decision:'Remover', rationale:'Privilégio removido até MFA.', dueDate:'2026-03-25'},
+      {ruleId:'IAM-R004', severity:'High', objectName:'Sem Dept', upn:'nodept@contoso.com', decision:'Manter', rationale:'Conta em regularização cadastral.', dueDate:'2026-04-15'}
+    ]
+  };
+  finalizeRegister();
+}
+
+function render(){
+  const r = state.register;
+  if(!r){
+    document.getElementById('registerBox').textContent = 'Nenhum registro construído.';
+    document.querySelector('#evidenceTable tbody').innerHTML = '';
+    ['kFindings','kDatasets','kExceptions','kPending'].forEach(id=>document.getElementById(id).textContent='0');
+    return;
+  }
+  document.getElementById('registerBox').textContent = JSON.stringify(r, null, 2);
+  document.getElementById('kFindings').textContent = r.totalFindings || 0;
+  document.getElementById('kDatasets').textContent = Object.keys(r.datasets || {}).length;
+  document.getElementById('kExceptions').textContent = r.decisionsSummary.excecao || 0;
+  document.getElementById('kPending').textContent = r.decisionsSummary.pendente || 0;
+
+  const tbody = document.querySelector('#evidenceTable tbody');
+  tbody.innerHTML = '';
+  Object.entries(r.datasets || {}).forEach(([k,v])=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${esc(k)}</td><td>${esc(v.file || '—')}</td><td>${esc(v.rows || 0)}</td><td style="font-family:monospace;font-size:11px">${esc(v.hash || '—')}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function exportJson(){
+  if(!state.register){ status('statusTop','Nenhum registro para exportar.','warn'); return; }
+  download(`evidence-register-${state.register.registerId || 'registro'}.json`, JSON.stringify(state.register,null,2), 'application/json;charset=utf-8;');
+}
+function exportCsv(){
+  if(!state.register){ status('statusTop','Nenhum registro para exportar.','warn'); return; }
+  const r = state.register;
+  const rows = [['RegisterId','Tenant','Cycle','ReviewDate','TotalFindings','Manter','Remover','Excecao','Pendente','Classification','Owner']];
+  rows.push([r.registerId,r.tenant,r.cycle,r.reviewDate,r.totalFindings,r.decisionsSummary.manter,r.decisionsSummary.remover,r.decisionsSummary.excecao,r.decisionsSummary.pendente,r.classification,r.owner]);
+  download(`evidence-index-${r.registerId || 'registro'}.csv`, toCsv(rows), 'text/csv;charset=utf-8;');
+}
+function exportHtml(){
+  if(!state.register){ status('statusTop','Nenhum registro para exportar.','warn'); return; }
+  const r = state.register;
+  const html = `<!DOCTYPE html><html lang="pt-br"><head><meta charset="UTF-8"><title>Evidence Register</title>
+<style>
+:root{
+  --navy:#003366;--navy-mid:#004080;--navy-light:#0056b3;--accent:#c8922a;
+  --bg:#f4f6f8;--white:#fff;--border:#d1d9e4;--text:#1a2340;--gray:#666;
+  --green:#1a7a4a;--green-light:#e8f5ee;--red:#a32020;--red-light:#fdf0f0;
+  --amber:#a06400;--amber-light:#fff8ed;--blue-light:#eef5ff;--slate:#f8fafc;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+header{background:var(--navy);color:#fff;padding:34px 26px}
+header h1{font-size:30px;margin-bottom:10px}
+header p{max-width:900px;color:rgba(255,255,255,.78);font-size:14px}
+.badge{display:inline-block;background:rgba(200,146,42,.18);color:#f1b34c;border:1px solid rgba(200,146,42,.35);padding:4px 10px;border-radius:4px;font:600 11px 'IBM Plex Mono',monospace;letter-spacing:1px;margin-bottom:12px}
+main{max-width:1180px;margin:0 auto;padding:28px 22px 60px}
+.card{background:#fff;border:1px solid var(--border);border-radius:8px;padding:22px;margin-bottom:18px}
+.section{font:600 11px 'IBM Plex Mono',monospace;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+.span-12{grid-column:span 12}.span-8{grid-column:span 8}.span-6{grid-column:span 6}.span-4{grid-column:span 4}
+@media(max-width:920px){.span-8,.span-6,.span-4{grid-column:span 12}}
+.meta-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+label{display:block;font-size:12px;color:var(--gray);margin-bottom:6px}
+input[type=text],input[type=number],input[type=date],textarea,select,input[type=file]{width:100%;border:1px solid var(--border);border-radius:6px;padding:10px 12px;font:inherit;color:var(--text);background:#fff}
+textarea{min-height:96px;resize:vertical}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn{border:none;border-radius:6px;padding:11px 14px;cursor:pointer;text-decoration:none;font:600 11px 'IBM Plex Mono',monospace;letter-spacing:1px;text-transform:uppercase}
+.btn-primary{background:var(--navy);color:#fff}.btn-outline{background:#fff;border:1px solid var(--navy);color:var(--navy)}.btn-success{background:var(--green);color:#fff}.btn-danger{background:var(--red);color:#fff}
+.status{margin-top:14px;padding:12px 14px;border-radius:6px;border:1px solid var(--border);background:#fafbfc;font-size:12px;color:var(--gray)}
+.info{background:var(--blue-light);color:var(--navy-mid)}.ok{background:var(--green-light);color:var(--green)}.warn{background:var(--amber-light);color:var(--amber)}.err{background:var(--red-light);color:var(--red)}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.kpi{border:1px solid var(--border);border-radius:6px;background:#fff;padding:16px}
+.kpi .v{font-size:26px;font-weight:700;color:var(--navy)}.kpi .l{font-size:11px;color:var(--gray);text-transform:uppercase;letter-spacing:1px}.kpi .s{font-size:12px;color:var(--gray);margin-top:5px}
+.table-wrap{overflow:auto;border:1px solid var(--border);border-radius:6px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{border-bottom:1px solid var(--border);padding:10px 12px;text-align:left;vertical-align:top}
+th{background:#f8fafc;font:600 11px 'IBM Plex Mono',monospace;letter-spacing:1px;text-transform:uppercase;color:var(--gray)}
+tr:nth-child(even) td{background:#fcfdff}
+.pill{display:inline-block;padding:3px 8px;border-radius:999px;font:600 10px monospace}
+.p-critical{background:#fff1f1;color:var(--red)}.p-high{background:#fff6ec;color:#c2410c}.p-medium{background:#fffbed;color:#b45309}.p-low{background:#f4fbf6;color:var(--green)}
+.code{background:#1e1e1e;color:#d4d4d4;border-radius:6px;padding:14px;font:12px monospace;white-space:pre-wrap;word-break:break-word}
+.note{font-size:12px;color:var(--gray)}
+hr{border:none;border-top:1px solid var(--border);margin:16px 0}
+</style>
+</head><body><main>
+    <section class="card"><div class="section">Registro de evidência</div><div class="code">${esc(JSON.stringify(r,null,2))}</div></section>
+    <section class="card"><div class="section">Índice de registros</div><div class="table-wrap"><table><thead><tr><th>RegisterId</th><th>Tenant</th><th>Cycle</th><th>Total</th><th>Exceções</th><th>Pendências</th></tr></thead><tbody>
+    <tr><td>${esc(r.registerId)}</td><td>${esc(r.tenant)}</td><td>${esc(r.cycle)}</td><td>${esc(r.totalFindings)}</td><td>${esc(r.decisionsSummary.excecao)}</td><td>${esc(r.decisionsSummary.pendente)}</td></tr>
+    </tbody></table></div></section></main></body></html>`;
+  download(`evidence-register-${r.registerId || 'registro'}.html`, html, 'text/html;charset=utf-8;');
+}
+function resetAll(){
+  state.manifest=null; state.decisions=null; state.register=null;
+  ['manifestFile','decisionFile','registerId','owner','archiveDate'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+  document.getElementById('classification').value='Interno';
+  render();
+  status('statusTop','Sessão limpa.','info');
+}
+render();
+</script>
+</body>
+</html>

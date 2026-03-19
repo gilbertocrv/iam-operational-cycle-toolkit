@@ -1,0 +1,5 @@
+RoleName,UserPrincipalName,IsPrivileged,AssignmentType
+Privileged Role Administrator,breakglass@contoso.com,true,Direct
+User Administrator,ana.costa@contoso.com,true,Direct
+Global Administrator,svc.backup@contoso.com,true,Direct
+Global Reader,bruno.lima@contoso.com,false,Direct

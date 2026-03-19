@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Access Recertification Helper | IAM Operational Cycle</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#003366;--navy-mid:#004080;--navy-light:#0056b3;--accent:#c8922a;
+  --bg:#f4f6f8;--white:#fff;--border:#d1d9e4;--text:#1a2340;--gray:#666;
+  --green:#1a7a4a;--green-light:#e8f5ee;--red:#a32020;--red-light:#fdf0f0;
+  --amber:#a06400;--amber-light:#fff8ed;--blue-light:#eef5ff;--slate:#f8fafc;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+header{background:var(--navy);color:#fff;padding:34px 26px}
+header h1{font-size:30px;margin-bottom:10px}
+header p{max-width:900px;color:rgba(255,255,255,.78);font-size:14px}
+.badge{display:inline-block;background:rgba(200,146,42,.18);color:#f1b34c;border:1px solid rgba(200,146,42,.35);padding:4px 10px;border-radius:4px;font:600 11px 'IBM Plex Mono',monospace;letter-spacing:1px;margin-bottom:12px}
+main{max-width:1180px;margin:0 auto;padding:28px 22px 60px}
+.card{background:#fff;border:1px solid var(--border);border-radius:8px;padding:22px;margin-bottom:18px}
+.section{font:600 11px 'IBM Plex Mono',monospace;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+.span-12{grid-column:span 12}.span-8{grid-column:span 8}.span-6{grid-column:span 6}.span-4{grid-column:span 4}
+@media(max-width:920px){.span-8,.span-6,.span-4{grid-column:span 12}}
+.meta-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+label{display:block;font-size:12px;color:var(--gray);margin-bottom:6px}
+input[type=text],input[type=number],input[type=date],textarea,select,input[type=file]{width:100%;border:1px solid var(--border);border-radius:6px;padding:10px 12px;font:inherit;color:var(--text);background:#fff}
+textarea{min-height:96px;resize:vertical}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn{border:none;border-radius:6px;padding:11px 14px;cursor:pointer;text-decoration:none;font:600 11px 'IBM Plex Mono',monospace;letter-spacing:1px;text-transform:uppercase}
+.btn-primary{background:var(--navy);color:#fff}.btn-outline{background:#fff;border:1px solid var(--navy);color:var(--navy)}.btn-success{background:var(--green);color:#fff}.btn-danger{background:var(--red);color:#fff}
+.status{margin-top:14px;padding:12px 14px;border-radius:6px;border:1px solid var(--border);background:#fafbfc;font-size:12px;color:var(--gray)}
+.info{background:var(--blue-light);color:var(--navy-mid)}.ok{background:var(--green-light);color:var(--green)}.warn{background:var(--amber-light);color:var(--amber)}.err{background:var(--red-light);color:var(--red)}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.kpi{border:1px solid var(--border);border-radius:6px;background:#fff;padding:16px}
+.kpi .v{font-size:26px;font-weight:700;color:var(--navy)}.kpi .l{font-size:11px;color:var(--gray);text-transform:uppercase;letter-spacing:1px}.kpi .s{font-size:12px;color:var(--gray);margin-top:5px}
+.table-wrap{overflow:auto;border:1px solid var(--border);border-radius:6px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{border-bottom:1px solid var(--border);padding:10px 12px;text-align:left;vertical-align:top}
+th{background:#f8fafc;font:600 11px 'IBM Plex Mono',monospace;letter-spacing:1px;text-transform:uppercase;color:var(--gray)}
+tr:nth-child(even) td{background:#fcfdff}
+.pill{display:inline-block;padding:3px 8px;border-radius:999px;font:600 10px monospace}
+.p-critical{background:#fff1f1;color:var(--red)}.p-high{background:#fff6ec;color:#c2410c}.p-medium{background:#fffbed;color:#b45309}.p-low{background:#f4fbf6;color:var(--green)}
+.code{background:#1e1e1e;color:#d4d4d4;border-radius:6px;padding:14px;font:12px monospace;white-space:pre-wrap;word-break:break-word}
+.note{font-size:12px;color:var(--gray)}
+hr{border:none;border-top:1px solid var(--border);margin:16px 0}
+</style>
+
+</head>
+<body>
+<header>
+  <div class="badge">SÉRIE 3 · DECISÃO DE ACESSO</div>
+  <h1>Access Recertification Helper</h1>
+  <p>Ferramenta local para revisão e decisão sobre achados de acesso. Carrega o CSV de findings do Entra Access Audit Analyzer, permite registrar decisão, justificativa, responsável e prazo de revisão, e exporta a recertificação em CSV, JSON e HTML.</p>
+</header>
+<main>
+  <div class="grid">
+    <section class="card span-12">
+      <div class="section">1. Entrada e contexto</div>
+      <div class="meta-grid">
+        <div><label>CSV de achados</label><input type="file" id="findingsFile" accept=".csv"></div>
+        <div><label>Tenant / ambiente</label><input type="text" id="tenant" placeholder="contoso.onmicrosoft.com"></div>
+        <div><label>Ciclo / referência</label><input type="text" id="cycle" placeholder="RECERT-2026-Q1"></div>
+        <div><label>Revisor principal</label><input type="text" id="reviewer" placeholder="Gilberto Gonçalves"></div>
+        <div><label>Data da revisão</label><input type="date" id="reviewDate"></div>
+        <div><label>Escopo</label><input type="text" id="scope" placeholder="Acessos privilegiados / grupos críticos / guests"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="loadFindings()">Carregar achados</button>
+        <button class="btn btn-outline" onclick="loadExample()">Carregar exemplo</button>
+        <button class="btn btn-danger" onclick="resetAll()">Limpar sessão</button>
+      </div>
+      <div id="statusTop" class="status info">Aguardando arquivo de achados ou cenário de exemplo.</div>
+    </section>
+
+    <section class="card span-12">
+      <div class="section">2. Resumo da revisão</div>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="v" id="kTotal">0</div><div class="l">Achados</div><div class="s">carregados</div></div>
+        <div class="kpi"><div class="v" id="kApprove">0</div><div class="l">Manter</div><div class="s">acesso mantido</div></div>
+        <div class="kpi"><div class="v" id="kRemove">0</div><div class="l">Remover</div><div class="s">ação corretiva</div></div>
+        <div class="kpi"><div class="v" id="kExcept">0</div><div class="l">Exceção</div><div class="s">risco aceito</div></div>
+        <div class="kpi"><div class="v" id="kPending">0</div><div class="l">Pendentes</div><div class="s">sem decisão</div></div>
+      </div>
+    </section>
+
+    <section class="card span-8">
+      <div class="section">3. Matriz de decisão</div>
+      <div class="note" style="margin-bottom:10px;">Selecione uma decisão para cada achado. Use “Exceção” somente quando houver justificativa formal, aprovador e prazo de reavaliação.</div>
+      <div class="table-wrap">
+        <table id="reviewTable">
+          <thead>
+            <tr>
+              <th>Regra</th><th>Objeto</th><th>UPN</th><th>Sev.</th><th>Descrição</th><th>Decisão</th><th>Justificativa</th><th>Prazo</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card span-4">
+      <div class="section">4. Parâmetros de decisão</div>
+      <div class="meta-grid">
+        <div><label>Aprovador / gestor</label><input type="text" id="approver" placeholder="Gestor / dono do acesso"></div>
+        <div><label>Data-base de vencimento padrão</label><input type="number" id="defaultDays" value="90" min="1"></div>
+        <div><label>Comentário geral</label><textarea id="generalComment" placeholder="Premissas da revisão, limitações e observações."></textarea></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-success" onclick="exportCsv()">Baixar decisões CSV</button>
+        <button class="btn btn-outline" onclick="exportJson()">Baixar decisões JSON</button>
+        <button class="btn btn-outline" onclick="exportHtml()">Baixar ata HTML</button>
+      </div>
+      <hr>
+      <div class="section">5. Resumo técnico</div>
+      <div id="summaryBox" class="code">Nenhuma revisão carregada.</div>
+    </section>
+  </div>
+</main>
+
+<script>
+function status(id,msg,cls='info'){const el=document.getElementById(id); if(!el) return; el.className='status '+cls; el.textContent=msg;}
+function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function parseCsvLine(line){
+  const out=[]; let cur=''; let q=false;
+  for(let i=0;i<line.length;i++){
+    const ch=line[i];
+    if(ch === '"'){
+      if(q && line[i+1] === '"'){ cur += '"'; i++; }
+      else { q=!q; }
+      continue;
+    }
+    if(ch===',' && !q){ out.push(cur); cur=''; continue; }
+    cur += ch;
+  }
+  out.push(cur);
+  return out;
+}
+function parseCsv(text){
+  const lines = String(text||'').replace(/^\uFEFF/,'').split(/\r?\n/).filter(x=>x.trim()!=='');
+  if(!lines.length) return [];
+  const headers = parseCsvLine(lines[0]).map(h=>h.trim());
+  return lines.slice(1).map(line=>{
+    const values = parseCsvLine(line);
+    const row = {};
+    headers.forEach((h,i)=>row[h]=values[i]!==undefined?values[i].trim():'');
+    return row;
+  });
+}
+function toCsv(rows){
+  return rows.map(row=>row.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\n');
+}
+function download(name, content, type='text/plain;charset=utf-8;'){
+  const blob = new Blob([content], {type});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(a.href);
+}
+function parseJson(text){ try{return JSON.parse(text);}catch(e){return null;} }
+function sevClass(sev){ const s=String(sev||'').toLowerCase(); if(s.includes('critical')||s.includes('crítica')) return 'p-critical'; if(s.includes('high')||s.includes('alta')) return 'p-high'; if(s.includes('medium')||s.includes('média')) return 'p-medium'; return 'p-low';}
+function sevPt(sev){ return ({Critical:'Crítica',High:'Alta',Medium:'Média',Low:'Baixa'})[sev] || sev; }
+</script>
+
+<script>
+const state = { findings: [], reviewMeta: null };
+
+function normalizeRows(rows){
+  return rows.map((r,i)=>({
+    id: i+1,
+    ruleId: r.RuleId || r.Regra || r.ruleId || '',
+    control: r.Control || r['Controle ISO'] || r.control || '',
+    severity: r.Severity || r.Severidade || r.severity || 'Low',
+    objectName: r.Object || r.Objeto || r.ObjectName || r.objectName || '',
+    upn: r.UPN || r.UserPrincipalName || r.upn || '',
+    description: r.Description || r.Descricao || r.Descrição || r.description || '',
+    recommendation: r.Recommendation || r.Recomendacao || r.Recomendação || r.recommendation || '',
+    decision: '',
+    rationale: '',
+    dueDate: '',
+    approver: '',
+    reviewerNote: ''
+  }));
+}
+
+async function loadFindings(){
+  const file = document.getElementById('findingsFile').files[0];
+  if(!file){ status('statusTop','Selecione o CSV de achados antes de carregar.','warn'); return; }
+  const rows = parseCsv(await file.text());
+  state.findings = normalizeRows(rows);
+  render();
+  status('statusTop', `Achados carregados: ${state.findings.length} registro(s).`, 'ok');
+}
+
+function loadExample(){
+  state.findings = normalizeRows(parseCsv(`RuleId,Control,Severity,Object,UPN,Description,Recommendation
+IAM-R007,8.2,Critical,Breakglass Shared,breakglass@contoso.com,Conta privilegiada sem padrão administrativo formal,Separar identidade administrativa da nominal
+IAM-R012,8.5,High,Finance User,finance.user@contoso.com,Conta privilegiada sem evidência de MFA,Exigir MFA para acesso privilegiado
+IAM-R018,5.19,Critical,Guest Vendor,vendor.ext#EXT#@contoso.com,Guest inativo com acesso crítico,Revogar acesso imediatamente
+IAM-R004,5.16,High,Sem Dept,nodept@contoso.com,Conta habilitada sem departamento definido,Atualizar vínculo organizacional`));
+  render();
+  status('statusTop','Cenário de exemplo carregado. Registre as decisões conforme a revisão desejada.','info');
+}
+
+function render(){
+  const tbody = document.querySelector('#reviewTable tbody');
+  tbody.innerHTML = '';
+  state.findings.forEach((f, idx)=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><strong>${esc(f.ruleId)}</strong><br><span class="note">${esc(f.control)}</span></td>
+      <td>${esc(f.objectName)}</td>
+      <td style="font-family:monospace;font-size:11px">${esc(f.upn)}</td>
+      <td><span class="pill ${sevClass(f.severity)}">${esc(sevPt(f.severity))}</span></td>
+      <td>${esc(f.description)}</td>
+      <td>
+        <select onchange="setField(${idx},'decision',this.value)">
+          <option value="">Selecionar</option>
+          <option value="Manter" ${f.decision==='Manter'?'selected':''}>Manter</option>
+          <option value="Remover" ${f.decision==='Remover'?'selected':''}>Remover</option>
+          <option value="Exceção" ${f.decision==='Exceção'?'selected':''}>Exceção</option>
+        </select>
+      </td>
+      <td><textarea oninput="setField(${idx},'rationale',this.value)" placeholder="Justificativa da decisão">${esc(f.rationale)}</textarea></td>
+      <td><input type="date" value="${esc(f.dueDate)}" onchange="setField(${idx},'dueDate',this.value)"></td>
+    `;
+    tbody.appendChild(tr);
+  });
+  renderKpis();
+  renderSummary();
+}
+
+function setField(idx, key, value){
+  state.findings[idx][key] = value;
+  renderKpis();
+  renderSummary();
+}
+
+function renderKpis(){
+  const total = state.findings.length;
+  const keep = state.findings.filter(x=>x.decision==='Manter').length;
+  const remove = state.findings.filter(x=>x.decision==='Remover').length;
+  const exc = state.findings.filter(x=>x.decision==='Exceção').length;
+  const pending = total - keep - remove - exc;
+  document.getElementById('kTotal').textContent = total;
+  document.getElementById('kApprove').textContent = keep;
+  document.getElementById('kRemove').textContent = remove;
+  document.getElementById('kExcept').textContent = exc;
+  document.getElementById('kPending').textContent = pending;
+}
+
+function buildPayload(){
+  return {
+    tool: 'Access Recertification Helper',
+    version: '1.0.0',
+    tenant: document.getElementById('tenant').value || null,
+    cycle: document.getElementById('cycle').value || null,
+    reviewer: document.getElementById('reviewer').value || null,
+    reviewDate: document.getElementById('reviewDate').value || null,
+    scope: document.getElementById('scope').value || null,
+    approver: document.getElementById('approver').value || null,
+    defaultDays: Number(document.getElementById('defaultDays').value || 90),
+    generalComment: document.getElementById('generalComment').value || '',
+    items: state.findings
+  };
+}
+
+function renderSummary(){
+  const p = buildPayload();
+  const lines = [
+    'Resumo da recertificação',
+    `Tenant: ${p.tenant || 'não informado'}`,
+    `Ciclo: ${p.cycle || 'não informado'}`,
+    `Revisor: ${p.reviewer || 'não informado'}`,
+    `Data: ${p.reviewDate || 'não informada'}`,
+    '',
+    `Achados carregados: ${p.items.length}`,
+    `Manter: ${p.items.filter(x=>x.decision==='Manter').length}`,
+    `Remover: ${p.items.filter(x=>x.decision==='Remover').length}`,
+    `Exceção: ${p.items.filter(x=>x.decision==='Exceção').length}`,
+    `Pendentes: ${p.items.filter(x=>!x.decision).length}`,
+    '',
+    'Observação: a ferramenta registra decisão e justificativa, mas não substitui aprovação formal.'
+  ];
+  document.getElementById('summaryBox').textContent = lines.join('\n');
+}
+
+function validateBeforeExport(){
+  const pending = state.findings.filter(x=>!x.decision).length;
+  const exceptionWithoutRationale = state.findings.filter(x=>x.decision==='Exceção' && !x.rationale.trim()).length;
+  const warnings = [];
+  if(pending > 0) warnings.push(`${pending} achado(s) sem decisão registrada.`);
+  if(exceptionWithoutRationale > 0) warnings.push(`${exceptionWithoutRationale} exceção(ões) sem justificativa formal.`);
+  if(warnings.length){
+    status('statusTop', '⚠ Atenção antes de exportar: ' + warnings.join(' ') + ' A exportação será gerada, mas o artefato pode estar incompleto para uso formal.', 'warn');
+  }
+  return true;
+}
+
+function exportCsv(){
+  if(!state.findings.length){ status('statusTop','Não há achados carregados para exportar.','warn'); return; }
+  validateBeforeExport();
+  const p = buildPayload();
+  const rows = [['Cycle','Tenant','Reviewer','ReviewDate','RuleId','Severity','Object','UPN','Decision','Rationale','DueDate','Approver']];
+  p.items.forEach(i=>rows.push([p.cycle,p.tenant,p.reviewer,p.reviewDate,i.ruleId,i.severity,i.objectName,i.upn,i.decision,i.rationale,i.dueDate,p.approver]));
+  download(`recertification-decisions-${(p.cycle||'cycle')}.csv`, toCsv(rows), 'text/csv;charset=utf-8;');
+}
+
+function exportJson(){
+  if(!state.findings.length){ status('statusTop','Não há revisão carregada para exportar.','warn'); return; }
+  validateBeforeExport();
+  const p = buildPayload();
+  download(`recertification-decisions-${(p.cycle||'cycle')}.json`, JSON.stringify(p,null,2), 'application/json;charset=utf-8;');
+}
+
+function exportHtml(){
+  if(!state.findings.length){ status('statusTop','Não há revisão carregada para exportar.','warn'); return; }
+  validateBeforeExport();
+  const p = buildPayload();
+  const html = `<!DOCTYPE html><html lang="pt-br"><head><meta charset="UTF-8"><title>Ata de Recertificação</title>
+<style>
+:root{
+  --navy:#003366;--navy-mid:#004080;--navy-light:#0056b3;--accent:#c8922a;
+  --bg:#f4f6f8;--white:#fff;--border:#d1d9e4;--text:#1a2340;--gray:#666;
+  --green:#1a7a4a;--green-light:#e8f5ee;--red:#a32020;--red-light:#fdf0f0;
+  --amber:#a06400;--amber-light:#fff8ed;--blue-light:#eef5ff;--slate:#f8fafc;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+header{background:var(--navy);color:#fff;padding:34px 26px}
+header h1{font-size:30px;margin-bottom:10px}
+header p{max-width:900px;color:rgba(255,255,255,.78);font-size:14px}
+.badge{display:inline-block;background:rgba(200,146,42,.18);color:#f1b34c;border:1px solid rgba(200,146,42,.35);padding:4px 10px;border-radius:4px;font:600 11px 'IBM Plex Mono',monospace;letter-spacing:1px;margin-bottom:12px}
+main{max-width:1180px;margin:0 auto;padding:28px 22px 60px}
+.card{background:#fff;border:1px solid var(--border);border-radius:8px;padding:22px;margin-bottom:18px}
+.section{font:600 11px 'IBM Plex Mono',monospace;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+.span-12{grid-column:span 12}.span-8{grid-column:span 8}.span-6{grid-column:span 6}.span-4{grid-column:span 4}
+@media(max-width:920px){.span-8,.span-6,.span-4{grid-column:span 12}}
+.meta-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+label{display:block;font-size:12px;color:var(--gray);margin-bottom:6px}
+input[type=text],input[type=number],input[type=date],textarea,select,input[type=file]{width:100%;border:1px solid var(--border);border-radius:6px;padding:10px 12px;font:inherit;color:var(--text);background:#fff}
+textarea{min-height:96px;resize:vertical}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn{border:none;border-radius:6px;padding:11px 14px;cursor:pointer;text-decoration:none;font:600 11px 'IBM Plex Mono',monospace;letter-spacing:1px;text-transform:uppercase}
+.btn-primary{background:var(--navy);color:#fff}.btn-outline{background:#fff;border:1px solid var(--navy);color:var(--navy)}.btn-success{background:var(--green);color:#fff}.btn-danger{background:var(--red);color:#fff}
+.status{margin-top:14px;padding:12px 14px;border-radius:6px;border:1px solid var(--border);background:#fafbfc;font-size:12px;color:var(--gray)}
+.info{background:var(--blue-light);color:var(--navy-mid)}.ok{background:var(--green-light);color:var(--green)}.warn{background:var(--amber-light);color:var(--amber)}.err{background:var(--red-light);color:var(--red)}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.kpi{border:1px solid var(--border);border-radius:6px;background:#fff;padding:16px}
+.kpi .v{font-size:26px;font-weight:700;color:var(--navy)}.kpi .l{font-size:11px;color:var(--gray);text-transform:uppercase;letter-spacing:1px}.kpi .s{font-size:12px;color:var(--gray);margin-top:5px}
+.table-wrap{overflow:auto;border:1px solid var(--border);border-radius:6px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{border-bottom:1px solid var(--border);padding:10px 12px;text-align:left;vertical-align:top}
+th{background:#f8fafc;font:600 11px 'IBM Plex Mono',monospace;letter-spacing:1px;text-transform:uppercase;color:var(--gray)}
+tr:nth-child(even) td{background:#fcfdff}
+.pill{display:inline-block;padding:3px 8px;border-radius:999px;font:600 10px monospace}
+.p-critical{background:#fff1f1;color:var(--red)}.p-high{background:#fff6ec;color:#c2410c}.p-medium{background:#fffbed;color:#b45309}.p-low{background:#f4fbf6;color:var(--green)}
+.code{background:#1e1e1e;color:#d4d4d4;border-radius:6px;padding:14px;font:12px monospace;white-space:pre-wrap;word-break:break-word}
+.note{font-size:12px;color:var(--gray)}
+hr{border:none;border-top:1px solid var(--border);margin:16px 0}
+</style>
+</head><body><main>
+  <section class="card"><div class="section">Ata de recertificação</div><div class="code">${esc(document.getElementById('summaryBox').textContent)}</div></section>
+  <section class="card"><div class="section">Decisões</div><div class="table-wrap"><table><thead><tr><th>Regra</th><th>Objeto</th><th>UPN</th><th>Sev.</th><th>Decisão</th><th>Justificativa</th><th>Prazo</th></tr></thead><tbody>
+  ${p.items.map(i=>`<tr><td>${esc(i.ruleId)}</td><td>${esc(i.objectName)}</td><td>${esc(i.upn)}</td><td>${esc(i.severity)}</td><td>${esc(i.decision)}</td><td>${esc(i.rationale)}</td><td>${esc(i.dueDate)}</td></tr>`).join('')}
+  </tbody></table></div></section></main></body></html>`;
+  download(`recertification-ata-${(p.cycle||'cycle')}.html`, html, 'text/html;charset=utf-8;');
+}
+
+function resetAll(){
+  state.findings = [];
+  document.getElementById('findingsFile').value = '';
+  ['tenant','cycle','reviewer','reviewDate','scope','approver','generalComment'].forEach(id=>document.getElementById(id).value='');
+  render();
+  status('statusTop','Sessão limpa.','info');
+}
+render();
+</script>
+</body>
+</html>

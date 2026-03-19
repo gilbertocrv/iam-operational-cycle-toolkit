@@ -1,0 +1,7 @@
+GroupName,UserPrincipalName,GroupCategory,Sensitivity
+Finance-Admins,ana.costa@contoso.com,Security,Critical
+Finance-Admins,breakglass@contoso.com,Security,Critical
+Prod-Admins,svc.backup@contoso.com,Security,Critical
+HR-Admins,carolina.rh@contoso.com,Security,Critical
+Vendor-Portal,vendor.ext#EXT#@contoso.com,Business,Medium
+Security-Reviewers,bruno.lima@contoso.com,Security,Critical

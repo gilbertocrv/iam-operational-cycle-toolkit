@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entra Access Audit Analyzer | ISO 27001:2022</title>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navy: #003366;
+            --navy-mid: #004080;
+            --navy-light: #0056b3;
+            --accent: #c8922a;
+            --accent-light: #e8a83a;
+            --bg: #f4f6f8;
+            --white: #ffffff;
+            --gray: #666;
+            --border: #d1d9e4;
+            --text: #1a2340;
+            --green: #1a7a4a;
+            --green-light: #e8f5ee;
+            --red: #a32020;
+            --red-light: #fdf0f0;
+            --amber: #a06400;
+            --amber-light: #fff8ed;
+            --blue-light: #eef5ff;
+            --slate-light: #f8fafc;
+            --critical-bg: #fff1f1;
+            --high-bg: #fff6ec;
+            --medium-bg: #fffbed;
+            --low-bg: #f4fbf6;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'IBM Plex Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .breadcrumb {
+            background: var(--navy);
+            padding: 12px 30px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 11px;
+            color: rgba(255,255,255,0.45);
+            letter-spacing: 1px;
+        }
+        .breadcrumb a { color: var(--accent-light); text-decoration: none; }
+        .breadcrumb span { margin: 0 6px; }
+
+        header {
+            background: var(--navy);
+            padding: 50px 30px 44px;
+            position: relative;
+            overflow: hidden;
+        }
+        header::after {
+            content: 'AUDIT';
+            position: absolute;
+            bottom: -20px;
+            right: 20px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 104px;
+            font-weight: 700;
+            color: rgba(255,255,255,0.03);
+            pointer-events: none;
+        }
+        .header-inner {
+            max-width: 1180px;
+            margin: auto;
+            position: relative;
+            z-index: 1;
+        }
+        .ctrl-badge {
+            display: inline-block;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 12px;
+            font-weight: 600;
+            background: rgba(200,146,42,0.2);
+            color: var(--accent-light);
+            border: 1px solid rgba(200,146,42,0.4);
+            padding: 4px 12px;
+            border-radius: 3px;
+            letter-spacing: 2px;
+            margin-bottom: 16px;
+        }
+        header h1 { font-size: 32px; font-weight: 700; color: #fff; margin-bottom: 12px; }
+        header h1 span { color: var(--accent-light); }
+        header p { font-size: 14px; color: rgba(255,255,255,0.7); max-width: 760px; }
+
+        main { max-width: 1180px; margin: 0 auto; padding: 36px 30px 60px; }
+
+        .tool-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0,51,102,0.05);
+            margin-bottom: 24px;
+        }
+        .section-label {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 11px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 20px;
+        }
+        .tool-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 20px; }
+        .span-12 { grid-column: span 12; }
+        .span-8 { grid-column: span 8; }
+        .span-6 { grid-column: span 6; }
+        .span-4 { grid-column: span 4; }
+
+        .upload-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin-top: 12px; }
+        .upload-box {
+            background: #f8f9fa;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 16px;
+            min-height: 146px;
+        }
+        .upload-box h3 { font-size: 14px; margin-bottom: 6px; }
+        .upload-box p, .muted, .list-note { font-size: 12px; color: var(--gray); }
+        .upload-box input[type="file"] { width: 100%; margin-top: 10px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; }
+
+        .meta-grid, .config-grid, .summary-grid { display: grid; gap: 14px; }
+        .meta-grid, .config-grid { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+        .summary-grid { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); margin-top: 16px; }
+
+        label { display: block; font-size: 12px; color: var(--gray); margin-bottom: 6px; }
+        input[type="text"], input[type="number"], input[type="date"], textarea, select {
+            width: 100%;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 10px 12px;
+            font-family: 'IBM Plex Sans', sans-serif;
+            font-size: 13px;
+            color: var(--text);
+            background: #fff;
+        }
+        textarea { min-height: 92px; resize: vertical; }
+
+        .button-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+        .btn {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 12px 18px;
+            border: none;
+            cursor: pointer;
+            border-radius: 4px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn-primary { background: var(--navy); color: white; }
+        .btn-primary:hover { background: var(--navy-mid); }
+        .btn-outline { border: 1px solid var(--navy); color: var(--navy); background: transparent; }
+        .btn-outline:hover { background: var(--navy); color: white; }
+        .btn-success { background: var(--green); color: white; }
+        .btn-danger { background: var(--red); color: white; }
+
+        .status-box {
+            margin-top: 16px;
+            padding: 12px 14px;
+            border-radius: 4px;
+            font-size: 12px;
+            border: 1px solid var(--border);
+            background: #fafbfc;
+            color: var(--gray);
+        }
+        .status-success { background: var(--green-light); border-color: #b7dec9; color: var(--green); }
+        .status-error { background: var(--red-light); border-color: #e6bcbc; color: var(--red); }
+        .status-warning { background: var(--amber-light); border-color: #f0d8a8; color: var(--amber); }
+        .status-info { background: var(--blue-light); border-color: #cdddf5; color: var(--navy-mid); }
+
+        .summary-card { border: 1px solid var(--border); border-radius: 4px; padding: 16px; background: #fff; }
+        .summary-card .kpi { font-size: 26px; font-weight: 700; color: var(--navy); }
+        .summary-card .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1.6px; color: var(--gray); margin-top: 4px; }
+        .summary-card .kpi-sub { font-size: 12px; color: var(--gray); margin-top: 8px; }
+        .highlight-critical .kpi { color: var(--red); }
+        .highlight-high .kpi { color: #c2410c; }
+        .highlight-medium .kpi { color: #b45309; }
+        .highlight-low .kpi { color: var(--green); }
+
+        /* Filtros */
+        .filter-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
+        .filter-btn {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 11px;
+            padding: 6px 12px;
+            border-radius: 4px;
+            border: 1px solid var(--border);
+            background: #fff;
+            cursor: pointer;
+            color: var(--navy);
+            transition: all 0.15s;
+        }
+        .filter-btn.active, .filter-btn:hover { background: var(--navy); color: #fff; border-color: var(--navy); }
+        .filter-btn.f-critical.active { background: var(--red); border-color: var(--red); }
+        .filter-btn.f-high.active { background: #c2410c; border-color: #c2410c; }
+        .filter-btn.f-medium.active { background: #b45309; border-color: #b45309; }
+        .filter-btn.f-low.active { background: var(--green); border-color: var(--green); }
+        .search-input { padding: 6px 10px; font-size: 12px; border: 1px solid var(--border); border-radius: 4px; font-family: 'IBM Plex Sans', sans-serif; margin-left: auto; width: 240px; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+        th, td { border: 1px solid var(--border); padding: 10px; text-align: left; vertical-align: top; }
+        th { background: #f5f7fb; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--gray); }
+        tr:nth-child(even) td { background: #fbfcfe; }
+        .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 4px; }
+
+        .pill {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 600;
+            font-family: 'IBM Plex Mono', monospace;
+        }
+        .severity-critical { background: var(--critical-bg); color: var(--red); }
+        .severity-high { background: var(--high-bg); color: #c2410c; }
+        .severity-medium { background: var(--medium-bg); color: #b45309; }
+        .severity-low { background: var(--low-bg); color: var(--green); }
+
+        .compliance-map {
+            background: var(--slate-light);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 16px;
+            font-size: 13px;
+        }
+        .split-list { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        ul.clean { padding-left: 18px; font-size: 13px; }
+        .code-block {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            border-radius: 4px;
+            padding: 16px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        .footer-note { margin-top: 22px; font-size: 12px; color: var(--gray); }
+        .rule-sc300 { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--navy-light); background: #eef5ff; padding: 2px 6px; border-radius: 3px; }
+
+        @media (max-width: 980px) {
+            .span-8, .span-6, .span-4 { grid-column: span 12; }
+            .split-list { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="breadcrumb">
+        <a href="#">ISO27001-IAM-GOVERNANCE</a><span>/</span><a href="#">FERRAMENTAS</a><span>/</span>ENTRA ACCESS AUDIT ANALYZER
+    </div>
+
+    <header>
+        <div class="header-inner">
+            <div class="ctrl-badge">SÉRIE 3 · OPERAÇÃO E EVIDÊNCIA · v3</div>
+            <h1>Entra <span>Access Audit Analyzer</span></h1>
+            <p>
+                Ferramenta local para revisão de acessos no Microsoft Entra ID com correlação entre 4 datasets,
+                validação de qualidade de evidência, 18 regras de auditoria mapeadas a ISO/IEC 27001:2022 e SC-300,
+                geração de manifesto técnico com integridade SHA-256 e exportação auditável.
+            </p>
+        </div>
+    </header>
+
+    <main>
+        <div class="tool-grid">
+
+            <!-- Escopo -->
+            <section class="tool-card span-12">
+                <div class="section-label">Escopo e posicionamento</div>
+                <div class="split-list">
+                    <div>
+                        <p class="muted">
+                            Uso pessoal, local e educacional. Opera apenas com arquivos CSV exportados manualmente do portal Entra ID
+                            ou via Microsoft Graph PowerShell. Nenhum dado é enviado a servidores externos.
+                            Projetado como artefato complementar ao Access Recertification Procedure e Access Governance Evidence Register.
+                        </p>
+                        <div class="summary-grid" style="grid-template-columns: repeat(4,1fr); margin-top:16px;">
+                            <div class="summary-card"><div class="kpi">4</div><div class="kpi-label">Datasets</div><div class="kpi-sub">users, groups, roles, signins</div></div>
+                            <div class="summary-card"><div class="kpi">18</div><div class="kpi-label">Regras</div><div class="kpi-sub">qualidade, acesso, privilégio, MFA</div></div>
+                            <div class="summary-card"><div class="kpi">3</div><div class="kpi-label">Exportações</div><div class="kpi-sub">CSV, JSON e HTML</div></div>
+                            <div class="summary-card"><div class="kpi">SHA-256</div><div class="kpi-label">Integridade</div><div class="kpi-sub">hash por evidência</div></div>
+                        </div>
+                    </div>
+                    <div class="compliance-map">
+                        <strong>Mapa de controles suportados</strong>
+                        <ul class="clean" style="margin-top:10px;">
+                            <li><strong>5.15</strong> — Access Control Policy</li>
+                            <li><strong>5.16</strong> — Identity Management</li>
+                            <li><strong>5.18</strong> — Access Rights</li>
+                            <li><strong>5.19</strong> — Information Security in Supplier Relationships (Guest)</li>
+                            <li><strong>5.33</strong> — Protection of Records / Evidência</li>
+                            <li><strong>8.2</strong> — Privileged Access Rights</li>
+                            <li><strong>8.3</strong> — Information Access Restriction</li>
+                            <li><strong>8.5</strong> — Secure Authentication / MFA</li>
+                        </ul>
+                        <p class="footer-note">SC-300 (Microsoft Identity and Access Administrator): regras com cobertura direta marcadas no catálogo.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Premissas -->
+            <section class="tool-card span-12">
+                <div class="section-label">Premissas da análise</div>
+                <div class="split-list">
+                    <div>
+                        <p style="font-size:13px;font-weight:600;color:var(--navy);margin-bottom:10px;">Esta ferramenta não determina conformidade.</p>
+                        <ul class="clean" style="margin-bottom:14px;">
+                            <li>Os achados são <strong>indicadores de risco</strong>, não declarações de não conformidade. Toda conclusão deve ser validada pelo analista responsável antes de qualquer ação formal.</li>
+                            <li>A qualidade dos resultados depende diretamente da <strong>qualidade e completude da extração</strong>. Exports parciais, campos em branco ou inconsistências entre datasets geram falsos positivos e falsos negativos.</li>
+                            <li>Regras baseadas em <strong>naming convention</strong> (keywords de admin, grupos críticos, departamentos esperados) refletem padrões configuráveis — o resultado é proporcional à aderência da organização ao padrão definido nos parâmetros.</li>
+                            <li>A ferramenta opera sobre um <strong>snapshot estático</strong>. Não reflete mudanças em tempo real, contexto de negócio ou exceções formais já aprovadas fora desta análise.</li>
+                        </ul>
+                    </div>
+                    <div class="compliance-map">
+                        <strong>Limitações conhecidas do modelo</strong>
+                        <ul class="clean" style="margin-top:10px;">
+                            <li><strong>MFA:</strong> inferido do campo MFAStatus no export de sign-ins. Se o campo estiver ausente, em branco ou com valor não reconhecido, a regra não dispara — não significa que MFA está habilitado.</li>
+                            <li><strong>Privilégio:</strong> determinado por correspondência com keywords configuradas. Roles não listadas como privilegiadas e grupos não marcados como críticos não são avaliados.</li>
+                            <li><strong>Inatividade:</strong> baseada em LastSignInDateTime / LastSuccessfulSignInDateTime. Contas sem histórico de login no período do export podem apresentar ausência de data, não sendo capturadas pela regra de inatividade.</li>
+                            <li><strong>Contas de serviço:</strong> identificadas por padrão de nome (svc, bot, api, etc.). Contas de serviço com nomes nominais não são detectadas automaticamente.</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+
+                <div class="upload-grid">
+                    <div class="upload-box">
+                        <h3>Users export</h3>
+                        <p>DisplayName, UserPrincipalName, Department, JobTitle, AccountEnabled, UserType, CreatedDateTime, AssignedLicenses</p>
+                        <input type="file" id="usersFile" accept=".csv">
+                        <p class="list-note" id="usersMeta">Nenhum arquivo carregado.</p>
+                    </div>
+                    <div class="upload-box">
+                        <h3>Group memberships</h3>
+                        <p>GroupName, UserPrincipalName, GroupCategory, Sensitivity</p>
+                        <input type="file" id="groupsFile" accept=".csv">
+                        <p class="list-note" id="groupsMeta">Nenhum arquivo carregado.</p>
+                    </div>
+                    <div class="upload-box">
+                        <h3>Directory roles</h3>
+                        <p>RoleName, UserPrincipalName, IsPrivileged, AssignmentType</p>
+                        <input type="file" id="rolesFile" accept=".csv">
+                        <p class="list-note" id="rolesMeta">Nenhum arquivo carregado.</p>
+                    </div>
+                    <div class="upload-box">
+                        <h3>Sign-in activity</h3>
+                        <p>UserPrincipalName, LastSignInDateTime, LastSuccessfulSignInDateTime, MFAStatus</p>
+                        <input type="file" id="signinsFile" accept=".csv">
+                        <p class="list-note" id="signinsMeta">Nenhum arquivo carregado.</p>
+                    </div>
+                </div>
+
+                <div class="meta-grid" style="margin-top:18px;">
+                    <div>
+                        <label for="tenantName">Tenant / ambiente</label>
+                        <input type="text" id="tenantName" placeholder="Ex.: contoso.onmicrosoft.com">
+                    </div>
+                    <div>
+                        <label for="extractionDate">Data de referência da extração</label>
+                        <input type="date" id="extractionDate">
+                    </div>
+                    <div>
+                        <label for="collectorName">Responsável pela coleta</label>
+                        <input type="text" id="collectorName" placeholder="Ex.: Gilberto Gonçalves">
+                    </div>
+                    <div>
+                        <label for="sourceMethod">Origem / método</label>
+                        <input type="text" id="sourceMethod" placeholder="Ex.: Graph export / PowerShell / Portal CSV">
+                    </div>
+                </div>
+
+                <div class="button-row">
+                    <button class="btn btn-primary" onclick="runAudit()">Executar auditoria</button>
+                    <button class="btn btn-outline" onclick="loadSampleScenario()">Carregar cenário exemplo</button>
+                    <button class="btn btn-outline" onclick="downloadTemplates()">Baixar templates CSV</button>
+                    <button class="btn btn-danger" onclick="resetWorkspace()">Limpar sessão</button>
+                </div>
+                <div id="statusBox" class="status-box status-info">
+                    Aguardando evidências. Carregue os CSVs ou use o cenário exemplo para validar o motor de regras localmente.
+                </div>
+            </section>
+
+            <!-- Parâmetros -->
+            <section class="tool-card span-6">
+                <div class="section-label">2. Parâmetros da revisão</div>
+                <div class="config-grid">
+                    <div>
+                        <label for="inactiveDays">Inatividade máxima (dias)</label>
+                        <input type="number" id="inactiveDays" value="90" min="1">
+                    </div>
+                    <div>
+                        <label for="guestDays">Guest sem revisão (dias)</label>
+                        <input type="number" id="guestDays" value="60" min="1">
+                    </div>
+                    <div>
+                        <label for="createdDays">Conta nova sem departamento (dias)</label>
+                        <input type="number" id="createdDays" value="15" min="1">
+                    </div>
+                    <div>
+                        <label for="criticalKeywords">Keywords de grupos críticos</label>
+                        <input type="text" id="criticalKeywords" value="admin, privileged, finance, hr, payroll, security, prod, production">
+                    </div>
+                    <div>
+                        <label for="adminKeywords">Keywords de contas administrativas / serviço</label>
+                        <input type="text" id="adminKeywords" value="adm, admin, svc, srv, privileged, breakglass, p-, service, bot, api">
+                    </div>
+                    <div>
+                        <label for="expectedDepts">Departamentos esperados para grupos críticos</label>
+                        <input type="text" id="expectedDepts" value="ti, tecnologia, segurança, security, infra, infraestrutura, identity, iam">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Catálogo de regras -->
+            <section class="tool-card span-6">
+                <div class="section-label">3. Catálogo de regras</div>
+                <div class="table-wrap">
+                    <table id="rulesTable">
+                        <thead>
+                            <tr>
+                                <th>Regra</th>
+                                <th>Controle</th>
+                                <th>Sev.</th>
+                                <th>Descrição</th>
+                                <th>SC-300</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Painel de resultados -->
+            <section class="tool-card span-12">
+                <div class="section-label">4. Painel de resultados</div>
+                <div class="summary-grid" id="summaryGrid">
+                    <div class="summary-card"><div class="kpi" id="sumUsers">0</div><div class="kpi-label">Usuários</div><div class="kpi-sub">registros processados</div></div>
+                    <div class="summary-card"><div class="kpi" id="sumGroups">0</div><div class="kpi-label">Memberships</div><div class="kpi-sub">vínculos de grupo</div></div>
+                    <div class="summary-card"><div class="kpi" id="sumRoles">0</div><div class="kpi-label">Roles</div><div class="kpi-sub">atribuições</div></div>
+                    <div class="summary-card"><div class="kpi" id="sumSignins">0</div><div class="kpi-label">Sign-ins</div><div class="kpi-sub">registros de atividade</div></div>
+                    <div class="summary-card"><div class="kpi" id="sumFindings">0</div><div class="kpi-label">Total</div><div class="kpi-sub">achados</div></div>
+                    <div class="summary-card highlight-critical"><div class="kpi" id="sumCritical">0</div><div class="kpi-label">Crítica</div><div class="kpi-sub">achados</div></div>
+                    <div class="summary-card highlight-high"><div class="kpi" id="sumHigh">0</div><div class="kpi-label">Alta</div><div class="kpi-sub">achados</div></div>
+                    <div class="summary-card highlight-medium"><div class="kpi" id="sumMedium">0</div><div class="kpi-label">Média</div><div class="kpi-sub">achados</div></div>
+                    <div class="summary-card highlight-low"><div class="kpi" id="sumLow">0</div><div class="kpi-label">Baixa</div><div class="kpi-sub">achados</div></div>
+                </div>
+            </section>
+
+            <!-- Achados -->
+            <section class="tool-card span-8">
+                <div class="section-label">5. Achados detalhados</div>
+                <div class="filter-row">
+                    <button class="filter-btn active" data-filter="all">Todos</button>
+                    <button class="filter-btn f-critical" data-filter="Critical">Crítica</button>
+                    <button class="filter-btn f-high" data-filter="High">Alta</button>
+                    <button class="filter-btn f-medium" data-filter="Medium">Média</button>
+                    <button class="filter-btn f-low" data-filter="Low">Baixa</button>
+                    <input type="text" id="searchInput" class="search-input" placeholder="Buscar usuário / regra / UPN...">
+                </div>
+                <div class="table-wrap">
+                    <table id="findingsTable">
+                        <thead>
+                            <tr>
+                                <th>Regra</th>
+                                <th>Controle ISO</th>
+                                <th>Objeto</th>
+                                <th>UPN</th>
+                                <th>Severidade</th>
+                                <th>Descrição</th>
+                                <th>Recomendação</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Evidências -->
+            <section class="tool-card span-4">
+                <div class="section-label">6. Registro de evidências</div>
+                <div class="table-wrap">
+                    <table id="evidenceTable">
+                        <thead>
+                            <tr>
+                                <th>Dataset</th>
+                                <th>Arquivo</th>
+                                <th>Linhas</th>
+                                <th>Hash SHA-256</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <p class="footer-note">
+                    Hashes calculados localmente via Web Crypto API (SHA-256). O manifesto exportado registra parâmetros, datasets, data de execução e versão do motor de regras para fins de rastreabilidade.
+                </p>
+            </section>
+
+            <!-- Resumo + Manifesto -->
+            <section class="tool-card span-6">
+                <div class="section-label">7. Resumo executivo</div>
+                <div id="executiveSummary" class="code-block">Nenhuma execução concluída.</div>
+            </section>
+
+            <section class="tool-card span-6">
+                <div class="section-label">8. Manifesto técnico</div>
+                <div id="manifestBox" class="code-block">Nenhum manifesto disponível.</div>
+            </section>
+
+            <!-- Exportação -->
+            <section class="tool-card span-12">
+                <div class="section-label">9. Exportação</div>
+                <div class="button-row">
+                    <button class="btn btn-success" onclick="exportFindingsCsv()">Baixar achados CSV</button>
+                    <button class="btn btn-outline" onclick="exportManifestJson()">Baixar manifesto JSON</button>
+                    <button class="btn btn-outline" onclick="exportHtmlReport()">Baixar relatório HTML</button>
+                </div>
+                <p class="footer-note">
+                    O relatório HTML gera documento estático com resumo executivo, evidências com hashes, catálogo de regras aplicadas e tabela de achados — adequado para anexo formal em processos de auditoria.
+                </p>
+            </section>
+
+        </div>
+    </main>
+
+    <script>
+    const TOOL_VERSION = '3.0.0';
+
+    const expectedSchemas = {
+        users:   ['DisplayName','UserPrincipalName','Department','JobTitle','AccountEnabled','UserType','CreatedDateTime'],
+        groups:  ['GroupName','UserPrincipalName','GroupCategory','Sensitivity'],
+        roles:   ['RoleName','UserPrincipalName','IsPrivileged','AssignmentType'],
+        signins: ['UserPrincipalName','LastSignInDateTime','LastSuccessfulSignInDateTime','MFAStatus']
+    };
+
+    // ─── CATÁLOGO DE REGRAS ───────────────────────────────────────────────────
+    const ruleCatalog = [
+        // Qualidade de evidência
+        { id:'IAM-R001', control:'5.33', severity:'High',     sc300:false, description:'Dataset sem coluna obrigatória esperada.',                                     recommendation:'Corrigir o layout da extração antes de iniciar a revisão formal.' },
+        { id:'IAM-R002', control:'5.33', severity:'High',     sc300:false, description:'UPN inválido identificado no dataset de usuários.',                            recommendation:'Corrigir a extração ou normalizar o identificador antes da decisão de acesso.' },
+        { id:'IAM-R003', control:'5.33', severity:'Medium',   sc300:false, description:'Duplicidade de UPN no dataset de usuários.',                                   recommendation:'Consolidar a extração e remover duplicidades antes da decisão de acesso.' },
+        { id:'IAM-R014', control:'5.33', severity:'High',     sc300:false, description:'Objeto referenciado em groups/roles/signins sem correspondente em users.',     recommendation:'Revalidar a base de usuários ou reconciliar a extração entre datasets.' },
+        // Identidade e ciclo de vida
+        { id:'IAM-R004', control:'5.16', severity:'High',     sc300:false, description:'Conta habilitada sem departamento definido.',                                   recommendation:'Validar vínculo organizacional e atualizar atributos antes da próxima revisão.' },
+        { id:'IAM-R005', control:'5.16', severity:'Medium',   sc300:false, description:'Conta recente sem departamento definido.',                                      recommendation:'Confirmar se o cadastro ainda está em trânsito ou se houve falha de provisionamento.' },
+        { id:'IAM-R015', control:'5.16', severity:'Low',      sc300:false, description:'Conta habilitada sem cargo (JobTitle) definido.',                               recommendation:'Preencher JobTitle para suportar modelo RBAC e revisões por perfil.' },
+        // Atividade e inatividade
+        { id:'IAM-R006', control:'8.5',  severity:'Medium',   sc300:true,  description:'Conta ativa sem login dentro do limiar definido.',                             recommendation:'Avaliar necessidade de desabilitação, recertificação ou limpeza de acesso.' },
+        // Privilégio
+        { id:'IAM-R007', control:'8.2',  severity:'Critical / High', sc300:true,  description:'Conta privilegiada sem padrão identificável de administração. Critical sem MFA ou inativa; High com MFA e atividade recente (admite exceção JIT/PIM documentada).', recommendation:'Separar identidade administrativa da nominal ou registrar exceção formal com aprovação e data de revisão.' },
+        { id:'IAM-R008', control:'8.2',  severity:'High',     sc300:true,  description:'Conta privilegiada sem uso recente (acima do limiar).',                        recommendation:'Revalidar o privilégio e remover acesso sem necessidade operacional atual.' },
+        { id:'IAM-R012', control:'8.5',  severity:'High',     sc300:true,  description:'Conta privilegiada sem evidência de MFA no dataset de atividade.',             recommendation:'Validar política de autenticação e garantir MFA para todos os acessos privilegiados.' },
+        { id:'IAM-R016', control:'8.2',  severity:'Critical', sc300:true,  description:'Conta com padrão de serviço (svc/bot/api) com acesso privilegiado e sem MFA.', recommendation:'Documentar como conta de serviço e controlar via PAM/vault. Avaliar Managed Identity.' },
+        // Acesso e autorização
+        { id:'IAM-R009', control:'8.3',  severity:'High',     sc300:false, description:'Usuário fora do departamento esperado em grupo crítico.',                      recommendation:'Validar necessidade e aplicar menor privilégio com base em função.' },
+        { id:'IAM-R010', control:'5.18', severity:'Medium',   sc300:false, description:'Conta desabilitada ainda presente em grupo ou role.',                          recommendation:'Executar limpeza de memberships e atribuições remanescentes.' },
+        { id:'IAM-R013', control:'5.18', severity:'Low',      sc300:false, description:'Acesso potencialmente redundante — múltiplos vínculos a grupos críticos.',     recommendation:'Revisar redundância de autorização e consolidar memberships quando aplicável.' },
+        { id:'IAM-R017', control:'5.18', severity:'High',     sc300:false, description:'Conta desabilitada com licença Microsoft 365 ativa.',                          recommendation:'Revogar licença. Verificar processo de offboarding e JML.' },
+        // Convidados
+        { id:'IAM-R011', control:'5.19', severity:'High',     sc300:true,  description:'Guest com acesso persistente acima do limiar definido.',                       recommendation:'Executar revisão de patrocínio, validade do acesso e necessidade do vínculo externo.' },
+        { id:'IAM-R018', control:'5.19', severity:'Critical', sc300:true,  description:'Guest inativo além do limiar com acesso a grupos ou roles críticos.',          recommendation:'Revogar acesso imediatamente e revalidar com gestor responsável.' },
+    ];
+
+    // ─── ESTADO ───────────────────────────────────────────────────────────────
+    const state = {
+        files:    { users:null, groups:null, roles:null, signins:null },
+        datasets: { users:[], groups:[], roles:[], signins:[] },
+        hashes:   {},
+        findings: [],
+        manifest: null,
+        executiveSummary: 'Nenhuma execução concluída.',
+        activeFilter: 'all'
+    };
+
+    const fileInputs = {
+        users:   document.getElementById('usersFile'),
+        groups:  document.getElementById('groupsFile'),
+        roles:   document.getElementById('rolesFile'),
+        signins: document.getElementById('signinsFile')
+    };
+
+    Object.entries(fileInputs).forEach(([key, input]) => {
+        input.addEventListener('change', async (event) => {
+            const file = event.target.files[0];
+            if (!file) return;
+            state.files[key] = file;
+            const hash = await hashFile(file);
+            state.hashes[key] = hash;
+            document.getElementById(`${key}Meta`).textContent =
+                `${file.name} · ${(file.size/1024).toFixed(1)} KB · SHA-256 ${hash.slice(0,16)}...`;
+            setStatus(`Arquivo carregado: ${file.name}.`, 'info');
+        });
+    });
+
+    // ─── FILTROS ──────────────────────────────────────────────────────────────
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            state.activeFilter = btn.dataset.filter;
+            renderFindings();
+        });
+    });
+    document.getElementById('searchInput').addEventListener('input', renderFindings);
+
+    // ─── INIT ─────────────────────────────────────────────────────────────────
+    function init() {
+        renderRules();
+        renderSummary();
+        renderFindings();
+        renderEvidence();
+    }
+
+    function renderRules() {
+        const tbody = document.querySelector('#rulesTable tbody');
+        tbody.innerHTML = '';
+        ruleCatalog.forEach(rule => {
+            const tr = document.createElement('tr');
+            const sevKey = rule.severity.includes('/') ? 'mixed' : rule.severity.toLowerCase();
+            const pillHtml = rule.severity.includes('/')
+                ? `<span class="pill severity-critical" style="font-size:10px;">Critical</span> <span class="pill severity-high" style="font-size:10px;">High</span>`
+                : `<span class="pill severity-${sevKey}">${translateSeverity(rule.severity)}</span>`;
+            tr.innerHTML = `
+                <td>${rule.id}</td>
+                <td>${rule.control}</td>
+                <td>${pillHtml}</td>
+                <td style="font-size:12px;">${rule.description}</td>
+                <td style="text-align:center;">${rule.sc300 ? '<span class="rule-sc300">SC-300</span>' : '—'}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    // ─── AUDITORIA ────────────────────────────────────────────────────────────
+    async function runAudit() {
+        try {
+            setStatus('Processando evidências e executando regras...', 'info');
+            await loadDatasets();
+            executeRules();
+            buildManifest();
+            renderSummary();
+            renderFindings();
+            renderEvidence();
+            renderExecutiveSummary();
+            renderManifest();
+            const compromised = state.findings.filter(f => ['IAM-R001','IAM-R002','IAM-R014'].includes(f.ruleId)).length;
+            if (compromised > 0) {
+                setStatus(`Auditoria concluída com ${state.findings.length} achado(s). A evidência apresenta pontos que exigem revisão antes de uso formal.`, 'warning');
+            } else {
+                setStatus(`Auditoria concluída com ${state.findings.length} achado(s). Evidência processada localmente com sucesso.`, 'success');
+            }
+        } catch (error) {
+            console.error(error);
+            setStatus(`Falha na auditoria: ${error.message}`, 'error');
+        }
+    }
+
+    async function loadDatasets() {
+        for (const [key, file] of Object.entries(state.files)) {
+            if (!file) { state.datasets[key] = []; continue; }
+            const text = await file.text();
+            state.datasets[key] = parseCsv(text);
+            if (!state.hashes[key]) state.hashes[key] = await hashText(text);
+        }
+    }
+
+    function executeRules() {
+        state.findings = [];
+        const { users, groups, roles, signins } = state.datasets;
+        const cfg = getConfig();
+
+        validateSchema('users', users);
+        validateSchema('groups', groups);
+        validateSchema('roles', roles);
+        validateSchema('signins', signins);
+
+        const usersMap  = new Map();
+        const signinsMap = new Map();
+        const duplicateUpns = new Set();
+
+        // Build users map + UPN validation + duplicates
+        users.forEach((row) => {
+            const upn = normalizeValue(row.UserPrincipalName);
+            if (!upn) return;
+            if (usersMap.has(upn)) duplicateUpns.add(upn);
+            usersMap.set(upn, row);
+            if (!isValidUpn(upn)) {
+                addFinding('IAM-R002','5.33','High', row.DisplayName||'[sem nome]', upn,
+                    'UPN inválido identificado no dataset de usuários.',
+                    'Corrigir a extração ou normalizar o identificador antes da decisão de acesso.');
+            }
+        });
+
+        duplicateUpns.forEach(upn => {
+            const user = usersMap.get(upn) || {};
+            addFinding('IAM-R003','5.33','Medium', user.DisplayName||'[duplicado]', upn,
+                'Duplicidade de UPN no dataset de usuários.',
+                'Consolidar a extração e remover duplicidades antes da decisão de acesso.');
+        });
+
+        // Build signins map + referential integrity
+        signins.forEach(row => {
+            const upn = normalizeValue(row.UserPrincipalName);
+            if (!upn) return;
+            signinsMap.set(upn, row);
+            if (!usersMap.has(upn)) {
+                addFinding('IAM-R014','5.33','High','[referência sem base]', upn,
+                    'Registro de sign-in sem correspondente no dataset de usuários.',
+                    'Revalidar a base de usuários ou reconciliar a extração entre datasets.');
+            }
+        });
+
+        groups.forEach(row => {
+            const upn = normalizeValue(row.UserPrincipalName);
+            if (upn && !usersMap.has(upn)) {
+                addFinding('IAM-R014','5.33','High', row.GroupName||'[grupo]', upn,
+                    'Membership referenciado sem correspondente no dataset de usuários.',
+                    'Verificar consistência entre export de grupos e export de usuários.');
+            }
+        });
+
+        roles.forEach(row => {
+            const upn = normalizeValue(row.UserPrincipalName);
+            if (upn && !usersMap.has(upn)) {
+                addFinding('IAM-R014','5.33','High', row.RoleName||'[role]', upn,
+                    'Role atribuída sem correspondente no dataset de usuários.',
+                    'Verificar consistência entre export de roles e export de usuários.');
+            }
+        });
+
+        const criticalCounts = {};
+
+        // Per-user rules
+        users.forEach(row => {
+            const upn = normalizeValue(row.UserPrincipalName);
+            if (!upn) return;
+            const name   = row.DisplayName || '[sem nome]';
+            const dept   = normalizeValue(row.Department);
+            const title  = normalizeValue(row.JobTitle);
+            const enabled = isTruthy(row.AccountEnabled);
+            const createdDays = diffDays(row.CreatedDateTime);
+            const signin  = signinsMap.get(upn) || {};
+            const lastSign = signin.LastSuccessfulSignInDateTime || signin.LastSignInDateTime || '';
+            const inactivity = diffDays(lastSign);
+            const isGuest = normalizeValue(row.UserType) === 'guest';
+            const hasLicense = row.AssignedLicenses && normalizeValue(row.AssignedLicenses) !== '' && normalizeValue(row.AssignedLicenses) !== 'none' && row.AssignedLicenses !== '0';
+            const isPrivByRole  = roles.some(r => normalizeValue(r.UserPrincipalName) === upn && isPrivilegedRole(r, cfg));
+            const isPrivByGroup = groups.some(g => normalizeValue(g.UserPrincipalName) === upn && isCriticalGroup(g, cfg));
+            const isPrivileged  = isPrivByRole || isPrivByGroup;
+            const isServiceAcct = matchesAdminPattern(name, upn, cfg.adminKeywords);
+            const mfaOk = hasMfa(signin);
+
+            // R004 — habilitada sem departamento
+            if (enabled && !dept) {
+                addFinding('IAM-R004','5.16','High', name, upn,
+                    'Conta habilitada sem departamento definido.',
+                    'Validar vínculo organizacional e atualizar atributos antes da próxima revisão.');
+            }
+
+            // R005 — recente sem departamento
+            if (!dept && createdDays !== null && createdDays <= cfg.createdDays) {
+                addFinding('IAM-R005','5.16','Medium', name, upn,
+                    `Conta recente sem departamento definido (${createdDays} dia(s) desde a criação).`,
+                    'Confirmar se o cadastro ainda está em trânsito ou se houve falha de provisionamento.');
+            }
+
+            // R015 — sem cargo
+            if (enabled && !title) {
+                addFinding('IAM-R015','5.16','Low', name, upn,
+                    'Conta habilitada sem cargo (JobTitle) definido.',
+                    'Preencher JobTitle para suportar modelo RBAC e revisões por perfil.');
+            }
+
+            // R006 — inatividade
+            if (enabled && inactivity !== null && inactivity > cfg.inactiveDays) {
+                addFinding('IAM-R006','8.5','Medium', name, upn,
+                    `Conta sem login há ${inactivity} dia(s).`,
+                    'Avaliar necessidade de desabilitação, recertificação ou limpeza de acesso.');
+            }
+
+            // R007 — privilegiada sem padrão admin
+            // Severidade condicional: Critical quando sem MFA ou inativa (risco efetivo elevado).
+            // High quando há MFA e atividade recente — pode indicar privilégio temporário em
+            // conta nominal (JIT/PIM), situação que admite exceção formal documentada.
+            if (isPrivileged && !isServiceAcct) {
+                const hasRecentActivity = inactivity !== null && inactivity <= cfg.inactiveDays;
+                const r007sev = (mfaOk && hasRecentActivity) ? 'High' : 'Critical';
+                const r007rec = (mfaOk && hasRecentActivity)
+                    ? 'Conta nominal com acesso privilegiado e MFA ativo. Verificar se o privilégio é temporário (JIT/PIM) ou permanente. Se permanente, separar a identidade administrativa ou registrar exceção formal com aprovação e data de revisão.'
+                    : 'Separar identidade administrativa da nominal ou documentar justificativa formal com aprovação e prazo de revisão.';
+                addFinding('IAM-R007','8.2', r007sev, name, upn,
+                    'Conta privilegiada sem padrão identificável de administração.',
+                    r007rec);
+            }
+
+            // R008 — privilegiada inativa
+            if (isPrivileged && inactivity !== null && inactivity > cfg.inactiveDays) {
+                addFinding('IAM-R008','8.2','High', name, upn,
+                    `Conta privilegiada sem uso recente (${inactivity} dia(s)).`,
+                    'Revalidar o privilégio e remover acesso sem necessidade operacional atual.');
+            }
+
+            // R012 — privilegiada sem MFA
+            if (isPrivileged && !mfaOk) {
+                addFinding('IAM-R012','8.5','High', name, upn,
+                    'Conta privilegiada sem evidência de MFA no dataset de atividade.',
+                    'Validar política de autenticação e garantir MFA para todos os acessos privilegiados.');
+            }
+
+            // R016 — conta de serviço privilegiada sem MFA
+            if (isServiceAcct && isPrivileged && !mfaOk) {
+                addFinding('IAM-R016','8.2','Critical', name, upn,
+                    'Conta com padrão de serviço (svc/bot/api) com acesso privilegiado e sem MFA.',
+                    'Documentar como conta de serviço e controlar via PAM/vault. Avaliar uso de Managed Identity.');
+            }
+
+            // R010 — desabilitada com grupos/roles
+            if (!enabled) {
+                const hasAssignments = groups.some(g => normalizeValue(g.UserPrincipalName) === upn)
+                    || roles.some(r => normalizeValue(r.UserPrincipalName) === upn);
+                if (hasAssignments) {
+                    addFinding('IAM-R010','5.18','Medium', name, upn,
+                        'Conta desabilitada ainda presente em grupo ou role.',
+                        'Executar limpeza de memberships e atribuições remanescentes.');
+                }
+                // R017 — desabilitada com licença
+                if (hasLicense) {
+                    addFinding('IAM-R017','5.18','High', name, upn,
+                        'Conta desabilitada com licença Microsoft 365 ativa.',
+                        'Revogar licença. Verificar processo de offboarding e JML.');
+                }
+            }
+
+            // R011 / R018 — guest com acesso persistente
+            if (isGuest) {
+                const hasAccess = groups.some(g => normalizeValue(g.UserPrincipalName) === upn)
+                    || roles.some(r => normalizeValue(r.UserPrincipalName) === upn);
+                const referenceDays = inactivity !== null ? inactivity : diffDays(row.CreatedDateTime);
+                if (hasAccess && referenceDays !== null && referenceDays > cfg.guestDays) {
+                    // R018 — guest inativo em recurso crítico
+                    const hasCritical = groups.some(g => normalizeValue(g.UserPrincipalName) === upn && isCriticalGroup(g, cfg))
+                        || roles.some(r => normalizeValue(r.UserPrincipalName) === upn && isPrivilegedRole(r, cfg));
+                    if (hasCritical) {
+                        addFinding('IAM-R018','5.19','Critical', name, upn,
+                            `Guest inativo há ${referenceDays} dia(s) com acesso a grupos ou roles críticos.`,
+                            'Revogar acesso imediatamente e revalidar com gestor responsável.');
+                    } else {
+                        addFinding('IAM-R011','5.19','High', name, upn,
+                            `Guest com acesso persistente há ${referenceDays} dia(s).`,
+                            'Executar revisão de patrocínio, validade do acesso e necessidade do vínculo externo.');
+                    }
+                }
+            }
+        });
+
+        // Per-group rules
+        groups.forEach(row => {
+            const upn  = normalizeValue(row.UserPrincipalName);
+            const user = usersMap.get(upn);
+            if (!user) return;
+            const name  = user.DisplayName || row.UserPrincipalName || '[sem nome]';
+            const dept  = normalizeValue(user.Department);
+            const grpName = row.GroupName || '[grupo sem nome]';
+
+            if (isCriticalGroup(row, cfg) && dept && !matchesAnyKeyword(dept, cfg.expectedDepts)) {
+                addFinding('IAM-R009','8.3','High', name, upn,
+                    `Usuário do departamento "${user.Department}" vinculado ao grupo crítico "${grpName}".`,
+                    'Validar necessidade do acesso e aplicar princípio de menor privilégio com base em função.');
+            }
+            if (isCriticalGroup(row, cfg)) {
+                criticalCounts[upn] = (criticalCounts[upn] || 0) + 1;
+            }
+        });
+
+        // R013 — redundância de acesso crítico
+        Object.entries(criticalCounts).forEach(([upn, count]) => {
+            if (count >= 3) {
+                const user = usersMap.get(upn) || {};
+                addFinding('IAM-R013','5.18','Low', user.DisplayName||'[sem nome]', upn,
+                    `Usuário vinculado a ${count} grupos/roles críticos — potencial redundância de autorização.`,
+                    'Revisar redundância e consolidar memberships quando aplicável.');
+            }
+        });
+    }
+
+    // ─── HELPERS ──────────────────────────────────────────────────────────────
+    function validateSchema(type, dataset) {
+        if (!dataset.length) return;
+        const headers = Object.keys(dataset[0]);
+        expectedSchemas[type].forEach(col => {
+            if (!headers.includes(col)) {
+                addFinding('IAM-R001','5.33','High', `${type}.csv`, '[dataset]',
+                    `Coluna obrigatória ausente: ${col}.`,
+                    'Corrigir o layout da extração antes da revisão ou mapear cabeçalhos equivalentes.');
+            }
+        });
+    }
+
+    function addFinding(ruleId, control, severity, objectName, upn, description, recommendation) {
+        state.findings.push({ ruleId, control, severity, objectName, upn, description, recommendation });
+    }
+
+    function getConfig() {
+        return {
+            inactiveDays:     Number(document.getElementById('inactiveDays').value  || 90),
+            guestDays:        Number(document.getElementById('guestDays').value     || 60),
+            createdDays:      Number(document.getElementById('createdDays').value   || 15),
+            criticalKeywords: splitKeywords(document.getElementById('criticalKeywords').value),
+            adminKeywords:    splitKeywords(document.getElementById('adminKeywords').value),
+            expectedDepts:    splitKeywords(document.getElementById('expectedDepts').value)
+        };
+    }
+
+    function splitKeywords(text) {
+        return String(text||'').split(',').map(v => normalizeValue(v)).filter(Boolean);
+    }
+
+    function isCriticalGroup(row, cfg) {
+        const composite = `${row.GroupName||''} ${row.GroupCategory||''} ${row.Sensitivity||''}`;
+        return matchesAnyKeyword(composite, cfg.criticalKeywords) || normalizeValue(row.Sensitivity) === 'critical';
+    }
+
+    function isPrivilegedRole(row, cfg) {
+        return isTruthy(row.IsPrivileged)
+            || matchesAnyKeyword(row.RoleName||'', cfg.criticalKeywords)
+            || matchesAnyKeyword(row.RoleName||'', cfg.adminKeywords);
+    }
+
+    function matchesAdminPattern(displayName, upn, keywords) {
+        return matchesAnyKeyword(displayName||'', keywords) || matchesAnyKeyword(upn||'', keywords);
+    }
+
+    function matchesAnyKeyword(text, keywords) {
+        const t = normalizeValue(text);
+        return keywords.some(k => t.includes(k));
+    }
+
+    function hasMfa(signin) {
+        const s = normalizeValue(signin.MFAStatus);
+        return ['enabled','enforced','true','registered','satisfied'].includes(s);
+    }
+
+    function isTruthy(value) {
+        // 'member' foi intencionalmente excluído: é tipo de usuário (UserType),
+        // não estado booleano, e sua inclusão causaria falso positivo em campos não binários.
+        return ['true','yes','sim','1','enabled'].includes(normalizeValue(value));
+    }
+
+    function isValidUpn(upn) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(upn) || upn.includes('#ext#@');
+    }
+
+    function normalizeValue(value) { return String(value??'').trim().toLowerCase(); }
+
+    function diffDays(dateValue) {
+        if (!dateValue) return null;
+        const d = new Date(dateValue);
+        if (isNaN(d.getTime())) return null;
+        return Math.floor((Date.now() - d.getTime()) / 86400000);
+    }
+
+    function countBySeverity(items) {
+        return items.reduce((acc, item) => { acc[item.severity] = (acc[item.severity]||0)+1; return acc; }, {});
+    }
+
+    function setStatus(message, type) {
+        const box = document.getElementById('statusBox');
+        box.className = `status-box status-${type}`;
+        box.textContent = message;
+    }
+
+    function translateSeverity(sev) {
+        return ({ Critical:'Crítica', High:'Alta', Medium:'Média', Low:'Baixa' })[sev] || sev;
+    }
+
+    // ─── RENDER ───────────────────────────────────────────────────────────────
+    function renderSummary() {
+        const { users, groups, roles, signins } = state.datasets;
+        const counts = countBySeverity(state.findings);
+        document.getElementById('sumUsers').textContent   = users.length;
+        document.getElementById('sumGroups').textContent  = groups.length;
+        document.getElementById('sumRoles').textContent   = roles.length;
+        document.getElementById('sumSignins').textContent = signins.length;
+        document.getElementById('sumFindings').textContent = state.findings.length;
+        document.getElementById('sumCritical').textContent = counts.Critical||0;
+        document.getElementById('sumHigh').textContent    = counts.High||0;
+        document.getElementById('sumMedium').textContent  = counts.Medium||0;
+        document.getElementById('sumLow').textContent     = counts.Low||0;
+    }
+
+    function renderFindings() {
+        const filter = state.activeFilter;
+        const search = (document.getElementById('searchInput').value||'').toLowerCase();
+        let data = state.findings;
+        if (filter !== 'all') data = data.filter(f => f.severity === filter);
+        if (search) data = data.filter(f =>
+            (f.objectName||'').toLowerCase().includes(search) ||
+            (f.upn||'').toLowerCase().includes(search) ||
+            (f.ruleId||'').toLowerCase().includes(search) ||
+            (f.description||'').toLowerCase().includes(search)
+        );
+
+        const tbody = document.querySelector('#findingsTable tbody');
+        tbody.innerHTML = '';
+        if (!data.length) {
+            const tr = document.createElement('tr');
+            tr.innerHTML = '<td colspan="7" style="color:var(--gray);text-align:center;">Nenhum achado disponível ou correspondente ao filtro.</td>';
+            tbody.appendChild(tr);
+            return;
+        }
+        data.forEach(item => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><strong>${item.ruleId}</strong></td>
+                <td>${item.control}</td>
+                <td>${escapeHtml(item.objectName)}</td>
+                <td style="font-family:'IBM Plex Mono',monospace;font-size:11px;">${escapeHtml(item.upn)}</td>
+                <td><span class="pill severity-${item.severity.toLowerCase()}">${translateSeverity(item.severity)}</span></td>
+                <td style="font-size:12px;">${escapeHtml(item.description)}</td>
+                <td style="font-size:12px;">${escapeHtml(item.recommendation)}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function renderEvidence() {
+        const tbody = document.querySelector('#evidenceTable tbody');
+        tbody.innerHTML = '';
+        ['users','groups','roles','signins'].forEach(key => {
+            const file = state.files[key];
+            const rows = state.datasets[key]?.length || 0;
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${key}</td>
+                <td style="font-size:12px;">${file ? escapeHtml(file.name) : '—'}</td>
+                <td>${rows}</td>
+                <td style="font-family:'IBM Plex Mono',monospace;font-size:10px;">${state.hashes[key] ? state.hashes[key] : 'não calculado'}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function renderExecutiveSummary() {
+        const counts = countBySeverity(state.findings);
+        const missingEvidence  = state.findings.filter(f => ['IAM-R001','IAM-R002','IAM-R014'].includes(f.ruleId)).length;
+        const privilegedFindings = state.findings.filter(f => ['IAM-R007','IAM-R008','IAM-R012','IAM-R016','IAM-R018'].includes(f.ruleId)).length;
+        state.executiveSummary = [
+            `Resumo executivo da revisão de acessos`,
+            `Ferramenta: Entra Access Audit Analyzer v${TOOL_VERSION}`,
+            `Tenant: ${document.getElementById('tenantName').value || 'não informado'}`,
+            `Data de referência: ${document.getElementById('extractionDate').value || 'não informada'}`,
+            `Responsável: ${document.getElementById('collectorName').value || 'não informado'}`,
+            `Origem: ${document.getElementById('sourceMethod').value || 'não informada'}`,
+            ``,
+            `Registros analisados: ${state.datasets.users.length} usuários, ${state.datasets.groups.length} memberships, ${state.datasets.roles.length} roles, ${state.datasets.signins.length} sign-ins.`,
+            `Achados por severidade: crítica=${counts.Critical||0}, alta=${counts.High||0}, média=${counts.Medium||0}, baixa=${counts.Low||0}.`,
+            `Total de achados: ${state.findings.length}`,
+            ``,
+            `Pontos de evidência: ${missingEvidence} ocorrência(s) exigem validação adicional da extração.`,
+            `Pontos de privilégio: ${privilegedFindings} ocorrência(s) associadas a acesso privilegiado exigem revisão prioritária.`,
+            ``,
+            `Uso pretendido: apoio à análise de recertificação e revisão manual formal, sem integração produtiva.`
+        ].join('\n');
+        document.getElementById('executiveSummary').textContent = state.executiveSummary;
+    }
+
+    function buildManifest() {
+        state.manifest = {
+            tool: 'Entra Access Audit Analyzer',
+            version: TOOL_VERSION,
+            executedAt: new Date().toISOString(),
+            tenant: document.getElementById('tenantName').value || null,
+            extractionDate: document.getElementById('extractionDate').value || null,
+            collectedBy: document.getElementById('collectorName').value || null,
+            sourceMethod: document.getElementById('sourceMethod').value || null,
+            config: getConfig(),
+            datasets: {
+                users:   { file: state.files.users?.name   || null, rows: state.datasets.users.length,   hash: state.hashes.users   || null },
+                groups:  { file: state.files.groups?.name  || null, rows: state.datasets.groups.length,  hash: state.hashes.groups  || null },
+                roles:   { file: state.files.roles?.name   || null, rows: state.datasets.roles.length,   hash: state.hashes.roles   || null },
+                signins: { file: state.files.signins?.name || null, rows: state.datasets.signins.length, hash: state.hashes.signins || null }
+            },
+            ruleCatalog: ruleCatalog,
+            totalFindings: state.findings.length,
+            findingsBySeverity: countBySeverity(state.findings),
+            findings: state.findings
+        };
+    }
+
+    function renderManifest() {
+        document.getElementById('manifestBox').textContent = JSON.stringify(state.manifest, null, 2);
+    }
+
+    // ─── EXPORTAÇÃO ───────────────────────────────────────────────────────────
+    function exportFindingsCsv() {
+        if (!state.findings.length) { setStatus('Nenhum achado para exportação.', 'warning'); return; }
+        // Artefatos exportados usam taxonomia técnica em inglês para consistência formal.
+        // A tradução para PT-BR é aplicada apenas na interface de usuário (translateSeverity).
+        const header = ['RuleId','Control','Severity','Object','UPN','Description','Recommendation'];
+        const rows = state.findings.map(f => [f.ruleId, f.control, f.severity, f.objectName, f.upn, f.description, f.recommendation]);
+        downloadBlob(toCsv([header, ...rows]), `entra-audit-findings-${dateSuffix()}.csv`, 'text/csv;charset=utf-8;');
+    }
+
+    function exportManifestJson() {
+        if (!state.manifest) { setStatus('Execute a auditoria antes de exportar o manifesto.', 'warning'); return; }
+        downloadBlob(JSON.stringify(state.manifest, null, 2), `entra-audit-manifest-${dateSuffix()}.json`, 'application/json;charset=utf-8;');
+    }
+
+    function exportHtmlReport() {
+        if (!state.manifest) { setStatus('Execute a auditoria antes de exportar o relatório HTML.', 'warning'); return; }
+        const pillStyle = 'display:inline-block;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:bold;font-family:monospace;';
+        const sevStyle  = { Critical:'background:#fff1f1;color:#a32020', High:'background:#fff6ec;color:#c2410c', Medium:'background:#fffbed;color:#b45309', Low:'background:#f4fbf6;color:#1a7a4a' };
+        const html = `<!DOCTYPE html>
+<html lang="pt-br"><head><meta charset="UTF-8">
+<title>Entra Access Audit Report — ${state.manifest.tenant||'N/A'}</title>
+<style>body{font-family:Arial,sans-serif;padding:24px;color:#1a2340;max-width:1200px;margin:auto}
+h1,h2{color:#003366}.box{border:1px solid #d1d9e4;border-radius:6px;padding:16px;margin-bottom:18px}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #d1d9e4;padding:8px;text-align:left;vertical-align:top}
+th{background:#f5f7fb;font-size:11px;letter-spacing:1px;text-transform:uppercase}
+.mono{font-family:monospace;white-space:pre-wrap;font-size:12px;background:#1e1e1e;color:#d4d4d4;padding:14px;border-radius:4px}
+</style></head><body>
+<h1>Entra Access Audit Analyzer — Relatório de Auditoria</h1>
+<div class="box"><div class="mono">${escapeHtml(state.executiveSummary)}</div></div>
+<div class="box"><h2>Evidências</h2><table><thead><tr><th>Dataset</th><th>Arquivo</th><th>Linhas</th><th>Hash SHA-256</th></tr></thead><tbody>
+${['users','groups','roles','signins'].map(key=>`<tr><td>${key}</td><td>${escapeHtml(state.files[key]?.name||'—')}</td><td>${state.datasets[key].length}</td><td style="font-family:monospace;font-size:11px;">${escapeHtml(state.hashes[key]||'não calculado')}</td></tr>`).join('')}
+</tbody></table></div>
+<div class="box"><h2>Achados</h2><table><thead><tr><th>Regra</th><th>Controle</th><th>Severidade</th><th>Objeto</th><th>UPN</th><th>Descrição</th><th>Recomendação</th></tr></thead><tbody>
+${state.findings.map(f=>`<tr><td>${f.ruleId}</td><td>${f.control}</td><td><span style="${pillStyle}${sevStyle[f.severity]||''}">${f.severity}</span></td><td>${escapeHtml(f.objectName)}</td><td style="font-family:monospace;font-size:11px;">${escapeHtml(f.upn)}</td><td>${escapeHtml(f.description)}</td><td>${escapeHtml(f.recommendation)}</td></tr>`).join('')}
+</tbody></table></div>
+<div class="box"><h2>Manifesto técnico</h2><div class="mono">${escapeHtml(JSON.stringify(state.manifest,null,2))}</div></div>
+<p style="font-size:11px;color:#888;margin-top:20px;">Gerado por Entra Access Audit Analyzer v${TOOL_VERSION} · Conteúdo educacional · Autor: Gilberto Gonçalves · github.com/gilbertocrv</p>
+</body></html>`;
+        downloadBlob(html, `entra-audit-report-${dateSuffix()}.html`, 'text/html;charset=utf-8;');
+    }
+
+    // ─── CENÁRIO EXEMPLO ──────────────────────────────────────────────────────
+    function loadSampleScenario() {
+        const now = new Date();
+        const old = (d) => new Date(now - d*86400000).toISOString();
+        state.datasets.users = parseCsv(
+`DisplayName,UserPrincipalName,Department,JobTitle,AccountEnabled,UserType,CreatedDateTime,AssignedLicenses
+Gilberto Admin,gilberto@contoso.com,Segurança,Analista IAM,true,Member,${old(200)},Microsoft365 E3
+Finance User,finance.user@contoso.com,Financeiro,Analista,true,Member,${old(400)},Microsoft365 E3
+svc.backup,svc.backup@contoso.com,TI,Service Account,true,Member,${old(300)},
+Breakglass Shared,breakglass@contoso.com,,Conta administrativa,true,Member,${old(400)},Microsoft365 E3
+Guest Vendor,vendor.ext#EXT#@contoso.com,,,true,Guest,${old(150)},
+Desligado RH,off.hr@contoso.com,RH,Analista,false,Member,${old(500)},Microsoft365 E3
+Sem Dept,nodept@contoso.com,,Analista,true,Member,${old(5)},Microsoft365 E3
+eduardo,eduardo,true,Financeiro,Analista,,, `);
+        state.datasets.groups = parseCsv(
+`GroupName,UserPrincipalName,GroupCategory,Sensitivity
+Finance-Admins,finance.user@contoso.com,Security,Critical
+Finance-Admins,gilberto@contoso.com,Security,Critical
+Prod-Admins,breakglass@contoso.com,Security,Critical
+Prod-Admins,svc.backup@contoso.com,Security,Critical
+HR-Admins,off.hr@contoso.com,Security,Critical
+Vendor-Portal,vendor.ext#EXT#@contoso.com,Business,Medium
+Security-Reviewers,gilberto@contoso.com,Security,Critical
+Finance-Reports,finance.user@contoso.com,Business,Medium`);
+        state.datasets.roles = parseCsv(
+`RoleName,UserPrincipalName,IsPrivileged,AssignmentType
+Privileged Role Administrator,breakglass@contoso.com,true,Direct
+Global Reader,gilberto@contoso.com,false,Direct
+User Administrator,finance.user@contoso.com,true,Direct
+Global Administrator,svc.backup@contoso.com,true,Direct`);
+        state.datasets.signins = parseCsv(
+`UserPrincipalName,LastSignInDateTime,LastSuccessfulSignInDateTime,MFAStatus
+gilberto@contoso.com,${old(2)},${old(2)},enabled
+finance.user@contoso.com,${old(110)},${old(110)},disabled
+breakglass@contoso.com,${old(95)},${old(95)},disabled
+vendor.ext#EXT#@contoso.com,${old(80)},${old(80)},unknown
+svc.backup@contoso.com,${old(5)},${old(5)},disabled`);
+        state.files = { users:null, groups:null, roles:null, signins:null };
+        Promise.all([
+            hashText(toCsvFromObjects(state.datasets.users)),
+            hashText(toCsvFromObjects(state.datasets.groups)),
+            hashText(toCsvFromObjects(state.datasets.roles)),
+            hashText(toCsvFromObjects(state.datasets.signins))
+        ]).then(([u,g,r,s]) => {
+            state.hashes = { users:u, groups:g, roles:r, signins:s };
+            renderEvidence();
+            renderSummary();
+            setStatus('Cenário exemplo carregado. Execute a auditoria para visualizar os achados.', 'info');
+        });
+    }
+
+    function resetWorkspace() {
+        state.files    = { users:null, groups:null, roles:null, signins:null };
+        state.datasets = { users:[], groups:[], roles:[], signins:[] };
+        state.hashes   = {};
+        state.findings = [];
+        state.manifest = null;
+        state.executiveSummary = 'Nenhuma execução concluída.';
+        Object.values(fileInputs).forEach(input => input.value = '');
+        ['usersMeta','groupsMeta','rolesMeta','signinsMeta'].forEach(id => document.getElementById(id).textContent = 'Nenhum arquivo carregado.');
+        document.getElementById('executiveSummary').textContent = state.executiveSummary;
+        document.getElementById('manifestBox').textContent = 'Nenhum manifesto disponível.';
+        document.getElementById('searchInput').value = '';
+        renderSummary();
+        renderFindings();
+        renderEvidence();
+        setStatus('Sessão limpa. A ferramenta retornou ao estado inicial.', 'info');
+    }
+
+    // ─── TEMPLATES ────────────────────────────────────────────────────────────
+    function downloadTemplates() {
+        const templates = {
+            'users-template.csv':   'DisplayName,UserPrincipalName,Department,JobTitle,AccountEnabled,UserType,CreatedDateTime,AssignedLicenses\nNome Sobrenome,nome@tenant.com,TI,Analista,true,Member,2026-01-10T10:00:00Z,Microsoft365 E3',
+            'groups-template.csv':  'GroupName,UserPrincipalName,GroupCategory,Sensitivity\nFinance-Admins,nome@tenant.com,Security,Critical',
+            'roles-template.csv':   'RoleName,UserPrincipalName,IsPrivileged,AssignmentType\nPrivileged Role Administrator,nome@tenant.com,true,Direct',
+            'signins-template.csv': 'UserPrincipalName,LastSignInDateTime,LastSuccessfulSignInDateTime,MFAStatus\nnome@tenant.com,2026-03-15T12:00:00Z,2026-03-15T12:00:00Z,enabled'
+        };
+        Object.entries(templates).forEach(([name, content]) => downloadBlob(content, name, 'text/csv;charset=utf-8;'));
+    }
+
+    // ─── CSV / HASH / UTILS ───────────────────────────────────────────────────
+    function parseCsv(text) {
+        const lines = text.replace(/^\uFEFF/,'').split(/\r?\n/).filter(l => l.trim() !== '');
+        if (!lines.length) return [];
+        const headers = parseCsvLine(lines[0]);
+        return lines.slice(1).map(line => {
+            const values = parseCsvLine(line);
+            const row = {};
+            headers.forEach((h,i) => row[h] = values[i]??'');
+            return row;
+        });
+    }
+
+    function parseCsvLine(line) {
+        const result = [];
+        let current = '', inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+            const ch = line[i], next = line[i+1];
+            if (ch === '"') {
+                if (inQuotes && next === '"') { current += '"'; i++; }
+                else inQuotes = !inQuotes;
+            } else if (ch === ',' && !inQuotes) {
+                result.push(current); current = '';
+            } else { current += ch; }
+        }
+        result.push(current);
+        return result;
+    }
+
+    function toCsv(rows) { return rows.map(row => row.map(csvEscape).join(',')).join('\n'); }
+    function toCsvFromObjects(rows) {
+        if (!rows.length) return '';
+        const headers = Object.keys(rows[0]);
+        return toCsv([headers, ...rows.map(row => headers.map(h => row[h]??''))]);
+    }
+    function csvEscape(value) {
+        const s = String(value??'');
+        return /[",\n]/.test(s) ? `"${s.replace(/"/g,'""')}"` : s;
+    }
+
+    async function hashFile(file) { return hashBuffer(await file.arrayBuffer()); }
+    async function hashText(text) { return hashBuffer(new TextEncoder().encode(text)); }
+    async function hashBuffer(buffer) {
+        const hash = await crypto.subtle.digest('SHA-256', buffer);
+        return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2,'0')).join('');
+    }
+
+    function downloadBlob(content, filename, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url  = URL.createObjectURL(blob);
+        const a    = document.createElement('a');
+        a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click(); a.remove();
+        URL.revokeObjectURL(url);
+    }
+
+    function escapeHtml(value) {
+        return String(value??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    }
+
+    function dateSuffix() { return new Date().toISOString().split('T')[0]; }
+
+    init();
+    </script>
+</body>
+</html>

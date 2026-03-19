@@ -1,0 +1,6 @@
+UserPrincipalName,LastSignInDateTime,LastSuccessfulSignInDateTime,MFAStatus
+ana.costa@contoso.com,2025-11-10T10:00:00Z,2025-11-10T10:00:00Z,disabled
+bruno.lima@contoso.com,2026-03-17T10:00:00Z,2026-03-17T10:00:00Z,enabled
+breakglass@contoso.com,2025-12-01T10:00:00Z,2025-12-01T10:00:00Z,disabled
+vendor.ext#EXT#@contoso.com,2025-10-15T10:00:00Z,2025-10-15T10:00:00Z,unknown
+svc.backup@contoso.com,2026-03-14T10:00:00Z,2026-03-14T10:00:00Z,disabled

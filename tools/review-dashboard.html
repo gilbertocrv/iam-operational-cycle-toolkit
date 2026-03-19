@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Review Dashboard | IAM Operational Cycle</title>
+
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#003366;--navy-mid:#004080;--navy-light:#0056b3;--accent:#c8922a;
+  --bg:#f4f6f8;--white:#fff;--border:#d1d9e4;--text:#1a2340;--gray:#666;
+  --green:#1a7a4a;--green-light:#e8f5ee;--red:#a32020;--red-light:#fdf0f0;
+  --amber:#a06400;--amber-light:#fff8ed;--blue-light:#eef5ff;--slate:#f8fafc;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+header{background:var(--navy);color:#fff;padding:34px 26px}
+header h1{font-size:30px;margin-bottom:10px}
+header p{max-width:900px;color:rgba(255,255,255,.78);font-size:14px}
+.badge{display:inline-block;background:rgba(200,146,42,.18);color:#f1b34c;border:1px solid rgba(200,146,42,.35);padding:4px 10px;border-radius:4px;font:600 11px 'IBM Plex Mono',monospace;letter-spacing:1px;margin-bottom:12px}
+main{max-width:1180px;margin:0 auto;padding:28px 22px 60px}
+.card{background:#fff;border:1px solid var(--border);border-radius:8px;padding:22px;margin-bottom:18px}
+.section{font:600 11px 'IBM Plex Mono',monospace;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+.span-12{grid-column:span 12}.span-8{grid-column:span 8}.span-6{grid-column:span 6}.span-4{grid-column:span 4}
+@media(max-width:920px){.span-8,.span-6,.span-4{grid-column:span 12}}
+.meta-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+label{display:block;font-size:12px;color:var(--gray);margin-bottom:6px}
+input[type=text],input[type=number],input[type=date],textarea,select,input[type=file]{width:100%;border:1px solid var(--border);border-radius:6px;padding:10px 12px;font:inherit;color:var(--text);background:#fff}
+textarea{min-height:96px;resize:vertical}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn{border:none;border-radius:6px;padding:11px 14px;cursor:pointer;text-decoration:none;font:600 11px 'IBM Plex Mono',monospace;letter-spacing:1px;text-transform:uppercase}
+.btn-primary{background:var(--navy);color:#fff}.btn-outline{background:#fff;border:1px solid var(--navy);color:var(--navy)}.btn-success{background:var(--green);color:#fff}.btn-danger{background:var(--red);color:#fff}
+.status{margin-top:14px;padding:12px 14px;border-radius:6px;border:1px solid var(--border);background:#fafbfc;font-size:12px;color:var(--gray)}
+.info{background:var(--blue-light);color:var(--navy-mid)}.ok{background:var(--green-light);color:var(--green)}.warn{background:var(--amber-light);color:var(--amber)}.err{background:var(--red-light);color:var(--red)}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.kpi{border:1px solid var(--border);border-radius:6px;background:#fff;padding:16px}
+.kpi .v{font-size:26px;font-weight:700;color:var(--navy)}.kpi .l{font-size:11px;color:var(--gray);text-transform:uppercase;letter-spacing:1px}.kpi .s{font-size:12px;color:var(--gray);margin-top:5px}
+.table-wrap{overflow:auto;border:1px solid var(--border);border-radius:6px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{border-bottom:1px solid var(--border);padding:10px 12px;text-align:left;vertical-align:top}
+th{background:#f8fafc;font:600 11px 'IBM Plex Mono',monospace;letter-spacing:1px;text-transform:uppercase;color:var(--gray)}
+tr:nth-child(even) td{background:#fcfdff}
+.pill{display:inline-block;padding:3px 8px;border-radius:999px;font:600 10px monospace}
+.p-critical{background:#fff1f1;color:var(--red)}.p-high{background:#fff6ec;color:#c2410c}.p-medium{background:#fffbed;color:#b45309}.p-low{background:#f4fbf6;color:var(--green)}
+.code{background:#1e1e1e;color:#d4d4d4;border-radius:6px;padding:14px;font:12px monospace;white-space:pre-wrap;word-break:break-word}
+.note{font-size:12px;color:var(--gray)}
+hr{border:none;border-top:1px solid var(--border);margin:16px 0}
+</style>
+
+</head>
+<body>
+<header>
+  <div class="badge">SÉRIE 3 · VISÃO CONSOLIDADA</div>
+  <h1>Access Review Dashboard</h1>
+  <p>Dashboard local para consolidar múltiplos registros de evidência e visualizar tendência de revisão, volume de achados, decisões e exceções aceitas ao longo dos ciclos.</p>
+</header>
+<main>
+  <div class="grid">
+    <section class="card span-12">
+      <div class="section">1. Carga de registros</div>
+      <div class="meta-grid">
+        <div><label>Arquivos JSON do Evidence Register</label><input type="file" id="registerFiles" accept=".json" multiple></div>
+        <div><label>Observação</label><textarea id="notes" placeholder="Use múltiplos registros para comparar ciclos trimestrais, áreas ou ambientes."></textarea></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="loadRegisters()">Consolidar registros</button>
+        <button class="btn btn-outline" onclick="loadExample()">Carregar exemplo</button>
+        <button class="btn btn-danger" onclick="resetAll()">Limpar</button>
+      </div>
+      <div id="statusTop" class="status info">Carregue um ou mais registros de evidência para consolidar a visão histórica.</div>
+    </section>
+    <section class="card span-12">
+      <div class="section">2. KPIs consolidados</div>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="v" id="kCycles">0</div><div class="l">Ciclos</div><div class="s">consolidados</div></div>
+        <div class="kpi"><div class="v" id="kFindings">0</div><div class="l">Achados</div><div class="s">totais</div></div>
+        <div class="kpi"><div class="v" id="kRemoved">0</div><div class="l">Removidos</div><div class="s">ação corretiva</div></div>
+        <div class="kpi"><div class="v" id="kExceptions">0</div><div class="l">Exceções</div><div class="s">risco aceito</div></div>
+        <div class="kpi"><div class="v" id="kPending">0</div><div class="l">Pendentes</div><div class="s">sem decisão</div></div>
+      </div>
+    </section>
+    <section class="card span-12">
+      <div class="section">3. Consolidação por ciclo</div>
+      <div class="table-wrap">
+        <table id="dashboardTable"><thead><tr><th>Ciclo</th><th>Tenant</th><th>Total</th><th>Manter</th><th>Remover</th><th>Exceção</th><th>Pendente</th><th>Classificação</th></tr></thead><tbody></tbody></table>
+      </div>
+    </section>
+    <section class="card span-12">
+      <div class="section">4. Exportação</div>
+      <div class="btn-row">
+        <button class="btn btn-success" onclick="exportCsv()">Baixar CSV</button>
+        <button class="btn btn-outline" onclick="exportJson()">Baixar JSON</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+function status(id,msg,cls='info'){const el=document.getElementById(id); if(!el) return; el.className='status '+cls; el.textContent=msg;}
+function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function parseCsvLine(line){
+  const out=[]; let cur=''; let q=false;
+  for(let i=0;i<line.length;i++){
+    const ch=line[i];
+    if(ch === '"'){
+      if(q && line[i+1] === '"'){ cur += '"'; i++; }
+      else { q=!q; }
+      continue;
+    }
+    if(ch===',' && !q){ out.push(cur); cur=''; continue; }
+    cur += ch;
+  }
+  out.push(cur);
+  return out;
+}
+function parseCsv(text){
+  const lines = String(text||'').replace(/^\uFEFF/,'').split(/\r?\n/).filter(x=>x.trim()!=='');
+  if(!lines.length) return [];
+  const headers = parseCsvLine(lines[0]).map(h=>h.trim());
+  return lines.slice(1).map(line=>{
+    const values = parseCsvLine(line);
+    const row = {};
+    headers.forEach((h,i)=>row[h]=values[i]!==undefined?values[i].trim():'');
+    return row;
+  });
+}
+function toCsv(rows){
+  return rows.map(row=>row.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\n');
+}
+function download(name, content, type='text/plain;charset=utf-8;'){
+  const blob = new Blob([content], {type});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(a.href);
+}
+function parseJson(text){ try{return JSON.parse(text);}catch(e){return null;} }
+function sevClass(sev){ const s=String(sev||'').toLowerCase(); if(s.includes('critical')||s.includes('crítica')) return 'p-critical'; if(s.includes('high')||s.includes('alta')) return 'p-high'; if(s.includes('medium')||s.includes('média')) return 'p-medium'; return 'p-low';}
+function sevPt(sev){ return ({Critical:'Crítica',High:'Alta',Medium:'Média',Low:'Baixa'})[sev] || sev; }
+</script>
+
+<script>
+const state = { registers: [] };
+async function loadRegisters(){
+  const files = [...document.getElementById('registerFiles').files];
+  if(!files.length){ status('statusTop','Selecione ao menos um JSON de Evidence Register.','warn'); return; }
+  state.registers = [];
+  const errors = [];
+  for(const f of files){
+    const text = await f.text();
+    const obj = parseJson(text);
+    if(!obj){
+      errors.push(f.name);
+      continue;
+    }
+    // Validação mínima: precisa ter pelo menos cycle ou registerId para ser útil
+    if(!obj.cycle && !obj.registerId && !obj.totalFindings){
+      errors.push(`${f.name} (formato não reconhecido — esperado JSON de Evidence Register)`);
+      continue;
+    }
+    state.registers.push(obj);
+  }
+  // Ordenar por ciclo alfabético descendente (mais recente primeiro)
+  state.registers.sort((a,b)=>(b.cycle||'').localeCompare(a.cycle||''));
+  render();
+  if(errors.length){
+    status('statusTop', `${state.registers.length} registro(s) carregado(s). ${errors.length} arquivo(s) ignorado(s): ${errors.join(', ')}`, 'warn');
+  } else {
+    status('statusTop', `${state.registers.length} registro(s) consolidado(s) — ordenados por ciclo (mais recente primeiro).`, 'ok');
+  }
+}
+function loadExample(){
+  state.registers = [
+    {registerId:'EVID-2026-001',cycle:'RECERT-2026-Q1',tenant:'contoso',totalFindings:8,classification:'Interno',decisionsSummary:{manter:2,remover:4,excecao:1,pendente:1}},
+    {registerId:'EVID-2026-002',cycle:'RECERT-2026-Q2',tenant:'contoso',totalFindings:5,classification:'Interno',decisionsSummary:{manter:2,remover:2,excecao:1,pendente:0}}
+  ];
+  render();
+  status('statusTop','Cenário de exemplo carregado.','info');
+}
+function render(){
+  const regs = state.registers;
+  document.getElementById('kCycles').textContent = regs.length;
+  document.getElementById('kFindings').textContent = regs.reduce((a,b)=>a+(b.totalFindings||0),0);
+  document.getElementById('kRemoved').textContent = regs.reduce((a,b)=>a+(b.decisionsSummary?.remover||0),0);
+  document.getElementById('kExceptions').textContent = regs.reduce((a,b)=>a+(b.decisionsSummary?.excecao||0),0);
+  document.getElementById('kPending').textContent = regs.reduce((a,b)=>a+(b.decisionsSummary?.pendente||0),0);
+  const tbody = document.querySelector('#dashboardTable tbody');
+  tbody.innerHTML = '';
+  regs.forEach(r=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${esc(r.cycle||'—')}</td><td>${esc(r.tenant||'—')}</td><td>${esc(r.totalFindings||0)}</td><td>${esc(r.decisionsSummary?.manter||0)}</td><td>${esc(r.decisionsSummary?.remover||0)}</td><td>${esc(r.decisionsSummary?.excecao||0)}</td><td>${esc(r.decisionsSummary?.pendente||0)}</td><td>${esc(r.classification||'—')}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+function exportCsv(){
+  if(!state.registers.length){ status('statusTop','Nenhum registro consolidado.','warn'); return; }
+  const rows=[['Cycle','Tenant','TotalFindings','Keep','Remove','Exception','Pending','Classification']];
+  state.registers.forEach(r=>rows.push([r.cycle,r.tenant,r.totalFindings,r.decisionsSummary?.manter||0,r.decisionsSummary?.remover||0,r.decisionsSummary?.excecao||0,r.decisionsSummary?.pendente||0,r.classification]));
+  download('review-dashboard.csv', toCsv(rows), 'text/csv;charset=utf-8;');
+}
+function exportJson(){
+  if(!state.registers.length){ status('statusTop','Nenhum registro consolidado.','warn'); return; }
+  download('review-dashboard.json', JSON.stringify(state.registers,null,2), 'application/json;charset=utf-8;');
+}
+function resetAll(){ state.registers=[]; document.getElementById('registerFiles').value=''; document.getElementById('notes').value=''; render(); status('statusTop','Sessão limpa.','info'); }
+render();
+</script>
+</body>
+</html>
